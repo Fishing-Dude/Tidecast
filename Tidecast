@@ -1,0 +1,2745 @@
+index.html<!DOCTYPE html>
+<html lang="en" class="dark"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+function postOpenLink(rawUrl){
+  if(typeof rawUrl!=='string'||!rawUrl)return false;
+  try{
+    var u=new URL(rawUrl,document.baseURI);
+    if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
+    window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
+    return true;
+  }catch(e){return false;}
+}
+var nativeOpen=window.open;
+window.open=function(url){
+  if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
+  return nativeOpen.apply(window,arguments);
+};
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null){
+    if(postOpenLink(a.href))event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TideCast — Fishing Weather, Wind &amp; Tide Report</title>
+
+    <!-- Mobile App / PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TideCast">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#071321">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='50%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23020617' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 86c10-8 20-8 30 0s20 8 30 0 20-8 24 0'/%3E%3Cpath d='M22 104c10-8 20-8 30 0s20 8 30 0 20-8 24 0'/%3E%3Cpath d='M98 44c-13 0-24 8-32 16-8-8-19-16-32-16 5 13 5 23 0 36 13 0 24-8 32-16 8 8 19 16 32 16-5-13-5-23 0-36z'/%3E%3Ccircle cx='83' cy='57' r='3.5' fill='%23020617'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='50%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23020617' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 122c15-11 30-11 45 0s30 11 45 0 30-11 30 0'/%3E%3Cpath d='M30 146c15-11 30-11 45 0s30 11 45 0 30-11 30 0'/%3E%3Cpath d='M138 62c-18 0-34 11-45 22-11-11-27-22-45-22 7 18 7 32 0 50 18 0 34-11 45-22 11 11 27 22 45 22-7-18-7-32 0-50z'/%3E%3Ccircle cx='117' cy='80' r='5' fill='%23020617'/%3E%3C/g%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at 15% 0%, #0f2942 0%, #071321 48%, #040b14 100%);
+            min-height: 100vh;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(51, 65, 85, 0.55);
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 9999px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        .compass-needle {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 60px 60px;
+        }
+        .bite-ring {
+            transition: stroke-dashoffset 0.8s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-3\.5{left:0.875rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-3{top:0.75rem}.top-4{top:1rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-28{height:7rem}.h-3\.5{height:0.875rem}.h-36{height:9rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-52{height:13rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.max-h-\[65vh\]{max-height:65vh}.max-h-\[90vh\]{max-height:90vh}.w-11{width:2.75rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-28{width:7rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-\[calc\(100\%-1\.5rem\)\]{width:calc(100% - 1.5rem)}.w-\[calc\(100\%-2rem\)\]{width:calc(100% - 2rem)}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-\[520px\]{min-width:520px}.min-w-\[680px\]{min-width:680px}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-90{--tw-rotate:-90deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]){border-color:rgb(30 41 59 / 0.6)}.self-start{align-self:flex-start}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-cyan-400\/30{border-color:rgb(34 211 238 / 0.3)}.border-cyan-400\/35{border-color:rgb(34 211 238 / 0.35)}.border-cyan-400\/45{border-color:rgb(34 211 238 / 0.45)}.border-cyan-500\/25{border-color:rgb(6 182 212 / 0.25)}.border-cyan-500\/35{border-color:rgb(6 182 212 / 0.35)}.border-cyan-500\/40{border-color:rgb(6 182 212 / 0.4)}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/40{border-color:rgb(51 65 85 / 0.4)}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-800\/85{background-color:rgb(30 41 59 / 0.85)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-900\/65{background-color:rgb(15 23 42 / 0.65)}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500\/15{--tw-gradient-from:rgb(6 182 212 / 0.15) var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900\/95{--tw-gradient-from:rgb(15 23 42 / 0.95) var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-blue-500\/10{--tw-gradient-to:rgb(59 130 246 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(59 130 246 / 0.1) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-sky-500{--tw-gradient-to:rgb(14 165 233 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0ea5e9 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-sky-950\/95{--tw-gradient-to:rgb(8 47 73 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(8 47 73 / 0.95) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-sky-500{--tw-gradient-to:#0ea5e9 var(--tw-gradient-to-position)}.to-slate-900\/80{--tw-gradient-to:rgb(15 23 42 / 0.8) var(--tw-gradient-to-position)}.to-slate-900\/95{--tw-gradient-to:rgb(15 23 42 / 0.95) var(--tw-gradient-to-position)}.fill-amber-400{fill:#fbbf24}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-16{padding-bottom:4rem}.pb-3{padding-bottom:0.75rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pr-8{padding-right:2rem}.pt-1{padding-top:0.25rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-orange-300{--tw-text-opacity:1;color:rgb(253 186 116 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-25{opacity:0.25}.opacity-90{opacity:0.9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-black\/40{--tw-shadow-color:rgb(0 0 0 / 0.4);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/20{--tw-shadow-color:rgb(6 182 212 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/25{--tw-shadow-color:rgb(6 182 212 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/30{--tw-shadow-color:rgb(6 182 212 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-950\/70{--tw-shadow-color:rgb(8 51 68 / 0.7);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/25{--tw-shadow-color:rgb(16 185 129 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-cyan-500\/30 *::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-100 *::selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.selection\:bg-cyan-500\/30::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-100::selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.hover\:border-amber-400\/40:hover{border-color:rgb(251 191 36 / 0.4)}.hover\:border-cyan-400\/50:hover{border-color:rgb(34 211 238 / 0.5)}.hover\:border-emerald-400\/50:hover{border-color:rgb(52 211 153 / 0.5)}.hover\:bg-amber-500\/20:hover{background-color:rgb(245 158 11 / 0.2)}.hover\:bg-cyan-500\/20:hover{background-color:rgb(6 182 212 / 0.2)}.hover\:bg-cyan-500\/25:hover{background-color:rgb(6 182 212 / 0.25)}.hover\:bg-cyan-500\/30:hover{background-color:rgb(6 182 212 / 0.3)}.hover\:bg-emerald-500\/20:hover{background-color:rgb(16 185 129 / 0.2)}.hover\:bg-rose-500\/20:hover{background-color:rgb(244 63 94 / 0.2)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:from-cyan-300:hover{--tw-gradient-from:#67e8f9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(103 232 249 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-cyan-400:hover{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-300:hover{--tw-gradient-from:#6ee7b7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(110 231 183 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-blue-500:hover{--tw-gradient-to:#3b82f6 var(--tw-gradient-to-position)}.hover\:to-cyan-400:hover{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.hover\:to-sky-400:hover{--tw-gradient-to:#38bdf8 var(--tw-gradient-to-position)}.hover\:text-amber-200:hover{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-cyan-400\/60:focus{--tw-ring-color:rgb(34 211 238 / 0.6)}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:inline{display:inline}.sm\:h-40{height:10rem}.sm\:w-40{width:10rem}.sm\:w-64{width:16rem}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-auto{align-self:auto}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-7{padding-top:1.75rem;padding-bottom:1.75rem}.sm\:pb-8{padding-bottom:2rem}.sm\:text-right{text-align:right}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:w-72{width:18rem}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-12{grid-column:span 12 / span 12}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-9{grid-column:span 9 / span 9}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:w-auto{width:auto}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- Cool Mobile Install Prompt Banner -->
+    <div id="install-prompt-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-xl animate-slide-up hidden">
+        <div class="rounded-3xl bg-gradient-to-r from-slate-900/95 via-sky-950/95 to-slate-900/95 border border-cyan-400/45 shadow-2xl shadow-cyan-950/70 backdrop-blur-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/30 text-xl">
+                    ⚓
+                </div>
+                <div>
+                    <div id="prompt-greeting" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Tight Lines, Captain!</div>
+                    <p class="text-xs sm:text-sm text-slate-200 font-medium leading-snug mt-0.5">
+                        Take <span class="font-bold text-white">TideCast</span> on the water — save or install it on your phone for one-tap tide &amp; bite reports.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                <button type="button" id="open-install-modal-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+                    Install on Phone
+                </button>
+                <button type="button" id="dismiss-prompt-btn" aria-label="Dismiss install prompt" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-bold transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install / Download Modal -->
+    <div id="install-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 shadow-2xl border border-cyan-400/35 space-y-4 animate-slide-up relative max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <button type="button" id="close-install-modal-btn" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+
+            <div class="flex items-center gap-3.5 pr-8">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 text-2xl shrink-0">
+                    🎣
+                </div>
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">Launch Ready</div>
+                    <h3 class="text-lg font-extrabold text-white leading-tight">Put TideCast on Your Phone</h3>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Keep live hourly wind, NOAA tides, and your saved fishing spots right on your Android or iPhone home screen.
+            </p>
+
+            <!-- Native Android/PWA Install Button (shown when browser supports direct install) -->
+            <button type="button" id="native-pwa-install-btn" class="hidden w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-2">
+                <span>📲</span> Install TideCast App Now
+            </button>
+
+            <!-- Quick Mobile Export Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" id="download-html-btn" class="py-2.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Share / Save File</span>
+                </button>
+                <button type="button" id="copy-html-btn" class="py-2.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/35 font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy App Code</span>
+                </button>
+            </div>
+
+            <!-- Manual Select & Copy Fallback Box (Android Guaranteed Backup) -->
+            <div id="manual-code-box" class="hidden rounded-2xl bg-slate-950/90 border border-cyan-500/40 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-cyan-300">App Code Ready</span>
+                    <button type="button" id="select-code-btn" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-[11px] font-bold transition cursor-pointer">
+                        Select All
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    If Android didn't copy automatically, press and hold inside the box below and tap <span class="text-white font-semibold">Copy</span>.
+                </p>
+                <textarea id="app-code-textarea" readonly="" rows="3" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2 text-[10px] font-mono text-slate-300 focus:outline-none focus:border-cyan-400"></textarea>
+            </div>
+
+            <!-- Step-by-Step Phone Instructions -->
+            <div class="space-y-2.5">
+                <div id="android-guide" class="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-3.5">
+                    <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5 mb-1">
+                        <span>🤖</span> Android Home Screen Setup
+                    </div>
+                    <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+                        <li>Tap <span class="text-white font-semibold">Share / Save File</span> (or <span class="text-cyan-300 font-semibold">Copy App Code</span>) above.</li>
+                        <li>Open <span class="text-white font-semibold">Chrome</span> and upload/paste to a free page host like <span class="text-emerald-300 font-semibold">tiiny.host</span> or <span class="text-emerald-300 font-semibold">app.netlify.com/drop</span>.</li>
+                        <li>Open your new link in Chrome → tap <span class="text-white font-semibold">⋮</span> → <span class="text-emerald-300 font-semibold">Add to Home screen</span>.</li>
+                    </ol>
+                </div>
+
+                <div id="ios-guide" class="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-3.5">
+                    <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5 mb-1">
+                        <span>🍎</span> iPhone / iPad (Safari)
+                    </div>
+                    <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+                        <li>Open your hosted TideCast link in <span class="text-white font-semibold">Safari</span>.</li>
+                        <li>Tap the <span class="text-white font-semibold">Share</span> icon at the bottom of your screen.</li>
+                        <li>Tap <span class="text-cyan-300 font-semibold">Add to Home Screen</span> → <span class="text-white font-semibold">Add</span>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <button type="button" id="modal-done-btn" class="w-full py-2.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catch Photo Lightbox Modal -->
+    <div id="photo-lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-4 shadow-2xl border border-cyan-400/35 space-y-3 animate-slide-up relative">
+            <button type="button" id="close-photo-lightbox-btn" aria-label="Close photo viewer" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer border border-slate-700/80">
+                ✕
+            </button>
+            <img id="lightbox-img" src="" alt="Logged catch photo" class="w-full max-h-[65vh] object-contain rounded-2xl bg-slate-950/80">
+            <div class="px-1 space-y-1">
+                <div id="lightbox-title" class="text-sm sm:text-base font-extrabold text-white"></div>
+                <div id="lightbox-meta" class="text-xs text-cyan-300"></div>
+                <p id="lightbox-note" class="text-xs sm:text-sm text-slate-300"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Wrapper -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+        <!-- Header & Search Bar -->
+        <header class="glass-card rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/40">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Brand -->
+                <div class="flex items-center justify-between gap-3.5">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+                            <svg class="w-7 h-7 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"></path>
+                                <path d="M2 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"></path>
+                                <path d="M18 8c-2.5 0-4.5 1.5-6 3-1.5-1.5-3.5-3-6-3 1 2.5 1 4.5 0 7 2.5 0 4.5-1.5 6-3 1.5 1.5 3.5 3 6 3-1-2.5-1-4.5 0-7z"></path>
+                                <circle cx="15.5" cy="10.5" r="0.8" fill="currentColor"></circle>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">TideCast</h1>
+                                <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">Angler Pro</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400">Hourly Weather, Wind Compass, NOAA Tides &amp; Live Fishing Report</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Install Button (visible on small screens in header top row) -->
+                    <button type="button" id="header-install-btn-mobile" title="Install TideCast on your phone" class="lg:hidden px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/35 text-xs font-bold transition cursor-pointer shrink-0 flex items-center gap-1.5">
+                        <span>📲</span>
+                        <span>Get App</span>
+                    </button>
+                </div>
+
+                <!-- Search Form & GPS Button -->
+                <form id="location-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-64 md:w-72">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input id="location-input" type="text" autocomplete="off" placeholder="City, State or Zip (e.g. Miami, FL)" class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="submit" id="search-btn" class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>Forecast</span>
+                        </button>
+                        <button type="button" id="gps-btn" title="Use my phone's current GPS location" class="px-3.5 py-2.5 rounded-2xl bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700/80 hover:border-cyan-400/50 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+                                <circle cx="12" cy="12" r="7"></circle>
+                            </svg>
+                            <span class="hidden sm:inline">My Location</span>
+                        </button>
+                        <button type="button" id="header-install-btn" title="Download or install TideCast on your phone" class="hidden lg:flex px-3.5 py-2.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/35 text-sm font-semibold transition cursor-pointer items-center justify-center gap-1.5">
+                            <span>📲</span>
+                            <span>Get App</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Saved Spots & Active Location Status Bar -->
+            <div class="mt-4 pt-4 border-t border-slate-700/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Saved Favorite Fishing Spots Row -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-amber-300 flex items-center gap-1 mr-1">
+                        <svg class="w-3.5 h-3.5 fill-amber-400 text-amber-400" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        Saved Spots:
+                    </span>
+                    <div id="saved-spots-list" class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-500 italic">No saved spots yet — tap Save Spot to bookmark this location.</span></div>
+                </div>
+
+                <!-- Active Location Status -->
+                <div id="location-meta" class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="location-label" class="font-semibold text-slate-200">Detecting location...</span>
+                    <span id="source-badge" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 border border-slate-700/60">Syncing</span>
+                    <button type="button" id="save-spot-btn" title="Save current location to favorites" class="px-3 py-1.5 rounded-xl bg-slate-800/85 hover:bg-amber-500/20 text-slate-300 hover:text-amber-200 border border-slate-700/70 hover:border-amber-400/40 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                        <svg id="save-spot-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span id="save-spot-text">Save Spot</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Loading Banner -->
+        <div id="loading-bar" class="glass-card rounded-2xl p-4 flex items-center justify-center gap-3 text-cyan-300 text-sm font-medium">
+            <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+            <span id="loading-text">Loading weather &amp; tides for Manteo...</span>
+        </div>
+
+        <!-- Top Summary Row: Current Weather & Wind Compass -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- Current Weather & Marine Conditions (7 cols) -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Current Conditions</span>
+                        <div class="mt-2 flex items-baseline gap-3">
+                            <span id="current-temp" class="text-5xl sm:text-6xl font-extrabold text-white tracking-tight">--°</span>
+                            <div class="space-y-0.5">
+                                <div id="current-condition" class="text-sm sm:text-base font-semibold text-slate-200">Loading...</div>
+                                <div id="current-feels" class="text-xs text-slate-400">Feels like --°F</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="current-icon" class="text-5xl select-none" aria-hidden="true">⛅</div>
+                </div>
+
+                <!-- 6-Stat Mini Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-5">
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Barometer</div>
+                        <div id="stat-pressure" class="text-sm font-bold text-white mt-0.5">-- inHg</div>
+                        <div id="stat-pressure-trend" class="text-[11px] text-cyan-300 mt-0.5">--</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Water Temp</div>
+                        <div id="stat-water-temp" class="text-sm font-bold text-white mt-0.5">--°F</div>
+                        <div id="stat-water-note" class="text-[11px] text-slate-400 mt-0.5">Surface</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Rain / Clouds</div>
+                        <div id="stat-precip" class="text-sm font-bold text-white mt-0.5">--%</div>
+                        <div id="stat-clouds" class="text-[11px] text-slate-400 mt-0.5">--% cover</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Sunrise</div>
+                        <div id="stat-sunrise" class="text-sm font-bold text-amber-300 mt-0.5">--:--</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Dawn bite</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Sunset</div>
+                        <div id="stat-sunset" class="text-sm font-bold text-orange-300 mt-0.5">--:--</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Dusk bite</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/65 border border-slate-800/80 p-3">
+                        <div class="text-[11px] text-slate-400">Moon Phase</div>
+                        <div id="stat-moon" class="text-sm font-bold text-white mt-0.5 truncate">--</div>
+                        <div id="stat-moon-illum" class="text-[11px] text-indigo-300 mt-0.5">--% illum</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wind Compass & Speed Card (5 cols) -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between shadow-xl">
+                <div class="w-full flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Wind &amp; Direction</span>
+                    <span id="wind-rating-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">--</span>
+                </div>
+
+                <!-- Animated Compass SVG -->
+                <div class="relative my-3">
+                    <svg class="w-36 h-36 sm:w-40 sm:h-40" viewBox="0 0 120 120" aria-label="Wind direction compass">
+                        <circle cx="60" cy="60" r="54" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="2"></circle>
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-dasharray="3 4" stroke-width="1.5"></circle>
+                        <text x="60" y="16" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">N</text>
+                        <text x="106" y="64" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">E</text>
+                        <text x="60" y="111" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">S</text>
+                        <text x="14" y="64" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">W</text>
+                        <!-- Rotatable Wind Arrow -->
+                        <g id="compass-needle" class="compass-needle">
+                            <polygon points="60,20 66,44 60,39 54,44" fill="#38bdf8"></polygon>
+                            <line x1="60" y1="39" x2="60" y2="96" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.6"></line>
+                            <circle cx="60" cy="60" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"></circle>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="w-full text-center space-y-1">
+                    <div class="flex items-baseline justify-center gap-1.5">
+                        <span id="wind-speed" class="text-3xl font-extrabold text-white">--</span>
+                        <span class="text-sm font-semibold text-slate-400">mph</span>
+                        <span id="wind-dir-text" class="ml-1 px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 text-xs font-bold">--</span>
+                    </div>
+                    <div id="wind-gusts" class="text-xs text-slate-400">Gusts up to -- mph • --°</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hourly Weather, Wind & Tide Forecast Section (Before Fishing Bite Index) -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Hourly Weather, Wind &amp; Tide Forecast</h2>
+                    <p class="text-xs text-slate-400">Tap any hour to inspect specific bite tips and positioning advice.</p>
+                </div>
+
+                <!-- View Mode Toggle -->
+                <div class="inline-flex rounded-2xl bg-slate-900/80 p-1 border border-slate-800 self-start sm:self-auto">
+                    <button type="button" id="view-cards-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer">Cards</button>
+                    <button type="button" id="view-table-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">Table</button>
+                </div>
+            </div>
+
+            <!-- Selected Hour Inspector Banner -->
+            <div id="hour-inspector" class="rounded-2xl bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-slate-900/80 border border-cyan-400/30 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span id="insp-time" class="text-sm font-extrabold text-cyan-300">--</span>
+                        <span id="insp-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300">--</span>
+                    </div>
+                    <p id="insp-tip" class="text-xs sm:text-sm text-slate-200">Select an hour below to view targeted fishing advice.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300 shrink-0">
+                    <span id="insp-wind" class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-slate-700/70">Wind: --</span>
+                    <span id="insp-tide" class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-slate-700/70">Tide: --</span>
+                    <span id="insp-press" class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-slate-700/70">Press: --</span>
+                </div>
+            </div>
+
+            <!-- Hourly Cards View -->
+            <div id="hourly-cards-view" class="flex gap-3 overflow-x-auto pb-3 scrollbar-thin">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Hourly Table View -->
+            <div id="hourly-table-view" class="hidden overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse min-w-[680px]">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                            <th class="py-2.5 px-3">Time</th>
+                            <th class="py-2.5 px-3">Weather</th>
+                            <th class="py-2.5 px-3">Temp</th>
+                            <th class="py-2.5 px-3">Rain</th>
+                            <th class="py-2.5 px-3">Wind &amp; Dir</th>
+                            <th class="py-2.5 px-3">Tide</th>
+                            <th class="py-2.5 px-3">Pressure</th>
+                            <th class="py-2.5 px-3 text-right">Bite Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hourly-table-body" class="divide-y divide-slate-800/60 text-sm">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Fishing Bite Index & Tailored Fishing Report Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- Live Fishing Bite Score Card (5 cols) -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Fishing Bite Index</span>
+                    <span id="bite-rating-pill" class="px-2.5 py-0.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Calculating</span>
+                </div>
+
+                <div class="flex items-center gap-5 my-4">
+                    <!-- Circular Score Gauge -->
+                    <div class="relative w-28 h-28 shrink-0">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(30,41,59,0.9)" stroke-width="9"></circle>
+                            <circle id="bite-ring-progress" class="bite-ring" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="bite-score-num" class="text-3xl font-extrabold text-white">--</span>
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">/ 100</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 flex-1 min-w-0">
+                        <p id="bite-summary-short" class="text-sm text-slate-200 font-medium leading-snug">
+                            Analyzing tide movement, barometer, and wind conditions...
+                        </p>
+                        <div class="text-xs text-cyan-300 font-semibold" id="best-window-label">
+                            Peak Window: --
+                        </div>
+                        <div class="text-[11px] text-indigo-300 font-medium" id="solunar-window-label">
+                            Solunar Major: --
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Factor Chips -->
+                <div id="bite-factors" class="flex flex-wrap gap-1.5 pt-3 border-t border-slate-800/80">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Tailored Fishing Report (7 cols) -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <span>🎣</span> Angler Fishing Report
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <label for="target-species-select" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Target:</label>
+                            <select id="target-species-select" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 text-xs font-semibold text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 cursor-pointer">
+                                <option value="all">All Species (General)</option>
+                                <option value="redfish">Redfish (Red Drum)</option>
+                                <option value="trout">Speckled Trout</option>
+                                <option value="flounder">Flounder</option>
+                                <option value="striper">Striped Bass</option>
+                                <option value="bass">Largemouth Bass</option>
+                                <option value="snook">Snook</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="report-overview" class="text-sm text-slate-300 leading-relaxed">
+                        Loading tailored fishing recommendations based on local conditions...
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3.5">
+                        <div class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-1">Lures &amp; Tactics</div>
+                        <p id="report-tactics" class="text-xs sm:text-sm text-slate-300 leading-relaxed">--</p>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3.5">
+                        <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">Wind &amp; Positioning</div>
+                        <p id="report-wind-advice" class="text-xs sm:text-sm text-slate-300 leading-relaxed">--</p>
+                    </div>
+                    <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3.5">
+                        <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Tide &amp; Barometer</div>
+                        <p id="report-tide-advice" class="text-xs sm:text-sm text-slate-300 leading-relaxed">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 24-Hour Tide Chart & High/Low Times -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-white">24-Hour Tide Chart</h2>
+                        <span id="tide-source-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">NOAA</span>
+                    </div>
+                    <p id="tide-station-name" class="text-xs text-slate-400 mt-0.5">Finding nearest tide station...</p>
+                </div>
+                <div class="text-left sm:text-right">
+                    <div id="tide-current-state" class="text-sm font-bold text-cyan-300">--</div>
+                    <div id="tide-current-height" class="text-xs text-slate-400">Current: -- ft</div>
+                </div>
+            </div>
+
+            <!-- Interactive SVG Tide Curve -->
+            <div class="w-full overflow-x-auto scrollbar-thin">
+                <div id="tide-chart-container" class="min-w-[520px] h-52 relative">
+                    <!-- SVG rendered by JS -->
+                </div>
+            </div>
+
+            <!-- High / Low Tide Cards -->
+            <div id="tide-hilo-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Catch Log Section -->
+        <section id="catch-log-section" class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <span>🐟</span> Fishing Catch Log
+                        </h2>
+                        <span id="catch-count-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">0 Today</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Log your catches with photo notes — weather, wind, pressure, and tide are stamped automatically.</p>
+                </div>
+
+                <!-- Filter Toggle & CSV Export -->
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <div class="inline-flex rounded-2xl bg-slate-900/80 p-1 border border-slate-800">
+                        <button type="button" id="catch-filter-today" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer">Today</button>
+                        <button type="button" id="catch-filter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">All Catches</button>
+                    </div>
+                    <button type="button" id="export-csv-btn" title="Export your catch log as a CSV spreadsheet" class="px-3.5 py-2 rounded-2xl bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700/80 hover:border-emerald-400/50 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Export CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Auto-Stamped Conditions Preview -->
+            <div class="rounded-2xl bg-slate-900/75 border border-cyan-500/25 p-3.5 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px] mr-1">Auto-Logging:</span>
+                <span id="log-snap-location" class="px-2.5 py-1 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700/70">📍 --</span>
+                <span id="log-snap-weather" class="px-2.5 py-1 rounded-xl bg-slate-800/90 text-slate-200 border border-slate-700/70">⛅ --</span>
+                <span id="log-snap-wind" class="px-2.5 py-1 rounded-xl bg-slate-800/90 text-cyan-200 border border-slate-700/70">💨 --</span>
+                <span id="log-snap-tide" class="px-2.5 py-1 rounded-xl bg-slate-800/90 text-emerald-200 border border-slate-700/70">🌊 --</span>
+            </div>
+
+            <!-- Add Catch Form -->
+            <form id="catch-log-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-3">
+                    <label for="catch-species" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Fish Type *</label>
+                    <input id="catch-species" type="text" list="species-suggestions" required="" placeholder="e.g. Redfish, Trout, Bass" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                    <datalist id="species-suggestions">
+                        <option value="Redfish (Red Drum)"></option>
+                        <option value="Speckled Trout"></option>
+                        <option value="Flounder"></option>
+                        <option value="Striped Bass"></option>
+                        <option value="Largemouth Bass"></option>
+                        <option value="Snook"></option>
+                        <option value="Bluefish"></option>
+                        <option value="Sheepshead"></option>
+                        <option value="Spanish Mackerel"></option>
+                        <option value="Black Drum"></option>
+                        <option value="Catfish"></option>
+                        <option value="Crappie"></option>
+                    </datalist>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="catch-length" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Length (in)</label>
+                    <input id="catch-length" type="number" step="0.25" min="0" placeholder="e.g. 22.5" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="catch-weight" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Weight (lbs)</label>
+                    <input id="catch-weight" type="number" step="0.1" min="0" placeholder="e.g. 4.5" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label for="catch-lure" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Lure / Bait Used *</label>
+                    <input id="catch-lure" type="text" required="" placeholder="e.g. Paddletail, Live Shrimp" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+                    <label for="catch-photo" class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700/80 hover:border-cyan-400/50 font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 text-center">
+                        <span>📷</span>
+                        <span id="catch-photo-label">Add Photo</span>
+                    </label>
+                    <input id="catch-photo" type="file" accept="image/*" class="hidden">
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-9">
+                    <label for="catch-notes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Photo &amp; Catch Notes (Optional)</label>
+                    <input id="catch-notes" type="text" placeholder="e.g. Hit near oyster bar on outgoing tide, released healthy..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-cyan-400 transition">
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-3 flex items-end">
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>+ Log Catch</span>
+                    </button>
+                </div>
+
+                <!-- Selected Photo Preview Bar -->
+                <div id="catch-photo-preview-wrap" class="hidden sm:col-span-2 lg:col-span-12 rounded-2xl bg-slate-900/80 border border-cyan-500/35 p-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img id="catch-photo-preview" src="" alt="Selected catch preview" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-cyan-300">Photo attached</div>
+                            <div class="text-[11px] text-slate-400 truncate">Will be saved with your catch log entry</div>
+                        </div>
+                    </div>
+                    <button type="button" id="clear-photo-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-semibold transition cursor-pointer shrink-0">
+                        Remove
+                    </button>
+                </div>
+            </form>
+
+            <!-- Catch Log Insights Summary (auto-shown when catches exist) -->
+            <div id="catch-insights-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Top Species</div>
+                    <div id="insight-top-species" class="text-sm font-extrabold text-white mt-0.5 truncate">--</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hot Lure / Bait</div>
+                    <div id="insight-top-lure" class="text-sm font-extrabold text-amber-300 mt-0.5 truncate">--</div>
+                </div>
+                <div class="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Personal Best</div>
+                    <div id="insight-biggest-catch" class="text-sm font-extrabold text-emerald-300 mt-0.5 truncate">--</div>
+                </div>
+            </div>
+
+            <!-- Logged Catches List -->
+            <div id="catch-log-list" class="space-y-3">
+                    <div class="rounded-2xl bg-slate-900/50 border border-dashed border-slate-700/80 p-6 text-center text-xs sm:text-sm text-slate-400">
+                        No catches logged yet today. Hook one and log it above to save the exact weather &amp; tide pattern!
+                    </div>
+                </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-slate-500 pb-16 sm:pb-8">
+            Weather powered by Open-Meteo • Coastal tides via NOAA CO-OPS • Always check local advisories before heading out on the water.
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================================
+        // GLOBAL APP STATE & NOAA COASTAL TIDE STATIONS
+        // ============================================================================
+        const appState = {
+            location: null,
+            hourly: [],
+            tides: null,
+            sunrise: '--:--',
+            sunset: '--:--',
+            moon: null,
+            waterTempF: null,
+            selectedHourIndex: 0,
+            viewMode: 'cards',
+            favorites: [],
+            catches: [],
+            catchFilter: 'today',
+            targetSpecies: 'all'
+        };
+
+        const NOAA_STATIONS = [
+            { id: '8651370', name: 'Duck, NC', lat: 36.1833, lon: -75.7467 },
+            { id: '8652587', name: 'Oregon Inlet Marina, NC', lat: 35.7950, lon: -75.5483 },
+            { id: '8654467', name: 'USCG Station Hatteras, NC', lat: 35.2086, lon: -75.7042 },
+            { id: '8656483', name: 'Beaufort, NC', lat: 34.7200, lon: -76.6700 },
+            { id: '8658120', name: 'Wilmington, NC', lat: 34.2275, lon: -77.9536 },
+            { id: '8661070', name: 'Springmaid Pier, SC', lat: 33.6550, lon: -78.9183 },
+            { id: '8665530', name: 'Charleston, SC', lat: 32.7817, lon: -79.9250 },
+            { id: '8670870', name: 'Fort Pulaski, GA', lat: 32.0333, lon: -80.9017 },
+            { id: '8720218', name: 'Mayport, FL', lat: 30.3983, lon: -81.4283 },
+            { id: '8721604', name: 'Trident Pier, FL', lat: 28.4158, lon: -80.5933 },
+            { id: '8723214', name: 'Virginia Key, FL', lat: 25.7314, lon: -80.1618 },
+            { id: '8724580', name: 'Key West, FL', lat: 24.5508, lon: -81.8081 },
+            { id: '8725110', name: 'Naples, FL', lat: 26.1317, lon: -81.8075 },
+            { id: '8726520', name: 'St. Petersburg, FL', lat: 27.7606, lon: -82.6269 },
+            { id: '8729840', name: 'Pensacola, FL', lat: 30.4044, lon: -87.2112 },
+            { id: '8735180', name: 'Dauphin Island, AL', lat: 30.2500, lon: -88.0750 },
+            { id: '8761724', name: 'Grand Isle, LA', lat: 29.2633, lon: -89.9567 },
+            { id: '8771450', name: 'Galveston Pier 21, TX', lat: 29.3100, lon: -94.7933 },
+            { id: '8775870', name: 'Bob Hall Pier, TX', lat: 27.5800, lon: -97.2167 },
+            { id: '8443970', name: 'Boston, MA', lat: 42.3539, lon: -71.0503 },
+            { id: '8518750', name: 'The Battery, NY', lat: 40.7006, lon: -74.0142 },
+            { id: '8534720', name: 'Atlantic City, NJ', lat: 39.3550, lon: -74.4183 },
+            { id: '8570283', name: 'Ocean City Inlet, MD', lat: 38.3283, lon: -75.0917 },
+            { id: '8638610', name: 'Sewells Point, VA', lat: 36.9467, lon: -76.3300 },
+            { id: '9410170', name: 'San Diego, CA', lat: 32.7142, lon: -117.1736 },
+            { id: '9410660', name: 'Los Angeles, CA', lat: 33.7200, lon: -118.2720 },
+            { id: '9414290', name: 'San Francisco, CA', lat: 37.8063, lon: -122.4659 },
+            { id: '9435380', name: 'South Beach, OR', lat: 44.6250, lon: -124.0433 },
+            { id: '9447130', name: 'Seattle, WA', lat: 47.6026, lon: -122.3393 }
+        ];
+
+        // ============================================================================
+        // MOBILE INSTALL PROMPT, SHARE & COPY APP CODE
+        // ============================================================================
+        let deferredInstallPrompt = null;
+
+        function getCleanAppHtml() {
+            return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        }
+
+        function initInstallPrompt() {
+            const banner = document.getElementById('install-prompt-banner');
+            const modal = document.getElementById('install-modal');
+            const greetingEl = document.getElementById('prompt-greeting');
+            const nativeBtn = document.getElementById('native-pwa-install-btn');
+            const openBtns = [
+                document.getElementById('open-install-modal-btn'),
+                document.getElementById('header-install-btn'),
+                document.getElementById('header-install-btn-mobile')
+            ].filter(Boolean);
+
+            const hr = new Date().getHours();
+            if (greetingEl) {
+                if (hr < 10) greetingEl.textContent = 'Dawn Patrol, Captain!';
+                else if (hr < 17) greetingEl.textContent = 'Tight Lines, Captain!';
+                else greetingEl.textContent = 'Evening Bite Ready!';
+            }
+
+            const openModal = () => {
+                if (modal) modal.classList.remove('hidden');
+                if (banner) banner.classList.add('hidden');
+            };
+            const closeModal = () => {
+                if (modal) modal.classList.add('hidden');
+            };
+
+            openBtns.forEach(btn => btn.addEventListener('click', openModal));
+            document.getElementById('close-install-modal-btn')?.addEventListener('click', closeModal);
+            document.getElementById('modal-done-btn')?.addEventListener('click', closeModal);
+            modal?.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            document.getElementById('dismiss-prompt-btn')?.addEventListener('click', () => {
+                banner?.classList.add('hidden');
+                try { sessionStorage.setItem('tidecast_prompt_dismissed', '1'); } catch (_) {}
+            });
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                nativeBtn?.classList.remove('hidden');
+            });
+
+            nativeBtn?.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                nativeBtn.classList.add('hidden');
+                closeModal();
+            });
+
+            document.getElementById('download-html-btn')?.addEventListener('click', async () => {
+                const html = getCleanAppHtml();
+                try {
+                    const file = new File([html], 'TideCast.html', { type: 'text/html' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ title: 'TideCast App', files: [file] });
+                        showToast('Shared TideCast.html!', 'success');
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'TideCast.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('Downloaded TideCast.html!', 'success');
+            });
+
+            document.getElementById('copy-html-btn')?.addEventListener('click', () => {
+                const html = getCleanAppHtml();
+                const box = document.getElementById('manual-code-box');
+                const ta = document.getElementById('app-code-textarea');
+                if (box && ta) {
+                    ta.value = html;
+                    box.classList.remove('hidden');
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
+                    let copied = false;
+                    try { copied = document.execCommand('copy'); } catch (_) {}
+                    showToast(copied ? 'App code copied to clipboard!' : 'Code selected — tap Copy inside the box.', copied ? 'success' : 'info');
+                }
+            });
+
+            document.getElementById('select-code-btn')?.addEventListener('click', () => {
+                const ta = document.getElementById('app-code-textarea');
+                if (ta) {
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
+                }
+            });
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            let dismissed = false;
+            try { dismissed = sessionStorage.getItem('tidecast_prompt_dismissed') === '1'; } catch (_) {}
+            if (!isStandalone && !dismissed && banner) {
+                setTimeout(() => banner.classList.remove('hidden'), 2200);
+            }
+        }
+
+        // ============================================================================
+        // FISHING CATCH LOG (LOCALSTORAGE PERSISTENCE, PHOTO NOTES & CSV EXPORT)
+        // ============================================================================
+        const CATCH_LOG_STORAGE_KEY = 'tidecast_catch_log_v1';
+        let pendingCatchPhotoDataUrl = null;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function loadCatchesFromStorage() {
+            try {
+                const raw = localStorage.getItem(CATCH_LOG_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.warn('Unable to read catch log from localStorage:', err);
+                return [];
+            }
+        }
+
+        function persistCatchesToStorage(list) {
+            try {
+                localStorage.setItem(CATCH_LOG_STORAGE_KEY, JSON.stringify(list));
+                return true;
+            } catch (err) {
+                console.warn('Unable to save catch log to localStorage:', err);
+                showToast('Storage full! Export your CSV or remove older photo catches to free space.', 'error');
+                return false;
+            }
+        }
+
+        function compressImageFile(file, maxDim = 640, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Could not read photo file.'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Invalid image file.'));
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function clearPendingCatchPhoto() {
+            pendingCatchPhotoDataUrl = null;
+            const input = document.getElementById('catch-photo');
+            const wrap = document.getElementById('catch-photo-preview-wrap');
+            const preview = document.getElementById('catch-photo-preview');
+            const label = document.getElementById('catch-photo-label');
+            if (input) input.value = '';
+            if (preview) preview.src = '';
+            if (wrap) wrap.classList.add('hidden');
+            if (label) label.textContent = 'Add Photo';
+        }
+
+        function openPhotoLightbox(entry) {
+            if (!entry || !entry.photo) return;
+            const modal = document.getElementById('photo-lightbox-modal');
+            const img = document.getElementById('lightbox-img');
+            const title = document.getElementById('lightbox-title');
+            const meta = document.getElementById('lightbox-meta');
+            const note = document.getElementById('lightbox-note');
+
+            const dt = new Date(entry.timestamp);
+            const stamp = `${dt.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+            const sizeParts = [];
+            if (entry.lengthIn) sizeParts.push(`${entry.lengthIn}"`);
+            if (entry.weightLbs) sizeParts.push(`${entry.weightLbs} lbs`);
+
+            img.src = entry.photo;
+            title.textContent = `${entry.species}${sizeParts.length ? ` • ${sizeParts.join(' / ')}` : ''}`;
+            meta.textContent = `${entry.lure} • ${(entry.weather && entry.weather.location) || 'Unknown'} • ${stamp}`;
+            note.textContent = entry.notes || '';
+            note.classList.toggle('hidden', !entry.notes);
+            modal.classList.remove('hidden');
+        }
+
+        function closePhotoLightbox() {
+            const modal = document.getElementById('photo-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function csvCell(val) {
+            const s = String(val === null || val === undefined ? '' : val);
+            return `"${s.replace(/"/g, '""')}"`;
+        }
+
+        async function exportCatchLogCsv() {
+            if (!appState.catches.length) {
+                showToast('No catches logged yet to export.', 'info');
+                return;
+            }
+
+            const headers = [
+                'Date',
+                'Time',
+                'Location',
+                'Fish Type',
+                'Length (in)',
+                'Weight (lbs)',
+                'Lure / Bait',
+                'Notes',
+                'Temp (F)',
+                'Weather',
+                'Pressure (inHg)',
+                'Wind',
+                'Tide',
+                'Photo Attached'
+            ];
+
+            const rows = appState.catches.map(entry => {
+                const dt = new Date(entry.timestamp);
+                const w = entry.weather || {};
+                return [
+                    dt.toLocaleDateString(),
+                    dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }),
+                    w.location || '',
+                    entry.species || '',
+                    entry.lengthIn || '',
+                    entry.weightLbs || '',
+                    entry.lure || '',
+                    entry.notes || '',
+                    w.tempF !== null && w.tempF !== undefined ? w.tempF : '',
+                    w.condition || '',
+                    w.pressureInHg || '',
+                    w.windSpeed !== null && w.windSpeed !== undefined ? `${w.windSpeed} mph ${w.windDir || ''}`.trim() : '',
+                    w.tideHeight !== null && w.tideHeight !== undefined ? `${w.tideHeight} ft ${w.tideState || ''}`.trim() : '',
+                    entry.photo ? 'Yes' : 'No'
+                ].map(csvCell).join(',');
+            });
+
+            const csvContent = [headers.map(csvCell).join(','), ...rows].join('\r\n');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const filename = `TideCast-Catch-Log-${dateStamp}.csv`;
+
+            // Try Android/iOS native Share sheet first
+            try {
+                const file = new File([csvContent], filename, { type: 'text/csv;charset=utf-8' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'TideCast Catch Log (CSV)',
+                        text: `Exported ${appState.catches.length} logged catches`,
+                        files: [file]
+                    });
+                    showToast(`Shared ${filename}!`, 'success');
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+
+            // Standard CSV download fallback
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Exported ${appState.catches.length} catch${appState.catches.length === 1 ? '' : 'es'} to ${filename}!`, 'success');
+        }
+
+        function getCurrentConditionsSnapshot() {
+            const loc = appState.location;
+            const now = appState.hourly && appState.hourly[0];
+            const locName = loc ? [loc.city, loc.state].filter(Boolean).join(', ') : 'Unknown Location';
+
+            if (!now) {
+                return {
+                    location: locName,
+                    tempF: null,
+                    condition: 'Unavailable',
+                    icon: '⛅',
+                    pressureInHg: null,
+                    windSpeed: null,
+                    windDir: '',
+                    tideHeight: null,
+                    tideState: 'Unknown'
+                };
+            }
+
+            const tideState = now.tideDelta > 0.08 ? '↗ Rising' : now.tideDelta < -0.08 ? '↘ Falling' : '↔ Slack';
+            return {
+                location: locName,
+                tempF: Math.round(now.temp),
+                condition: now.condition,
+                icon: now.icon,
+                pressureInHg: now.pressureInHg.toFixed(2),
+                windSpeed: now.windSpeed,
+                windDir: now.windDirText,
+                tideHeight: now.tideHeight.toFixed(1),
+                tideState
+            };
+        }
+
+        function updateCatchSnapshotPreview() {
+            const snap = getCurrentConditionsSnapshot();
+            const locEl = document.getElementById('log-snap-location');
+            const weatherEl = document.getElementById('log-snap-weather');
+            const windEl = document.getElementById('log-snap-wind');
+            const tideEl = document.getElementById('log-snap-tide');
+            if (!locEl || !weatherEl || !windEl || !tideEl) return;
+
+            locEl.textContent = `📍 ${snap.location}`;
+            weatherEl.textContent = snap.tempF !== null
+                ? `${snap.icon} ${snap.tempF}°F ${snap.condition} • ${snap.pressureInHg} inHg`
+                : '⛅ Waiting for weather...';
+            windEl.textContent = snap.windSpeed !== null
+                ? `💨 ${snap.windSpeed} mph ${snap.windDir}`
+                : '💨 --';
+            tideEl.textContent = snap.tideHeight !== null
+                ? `🌊 ${snap.tideHeight} ft (${snap.tideState})`
+                : '🌊 --';
+        }
+
+        function isSameLocalDay(isoString, refDate = new Date()) {
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return false;
+            return d.getFullYear() === refDate.getFullYear() &&
+                d.getMonth() === refDate.getMonth() &&
+                d.getDate() === refDate.getDate();
+        }
+
+        function renderCatchLog() {
+            const listEl = document.getElementById('catch-log-list');
+            const badgeEl = document.getElementById('catch-count-badge');
+            if (!listEl || !badgeEl) return;
+
+            renderCatchInsights();
+
+            const todayCount = appState.catches.filter(c => isSameLocalDay(c.timestamp)).length;
+            badgeEl.textContent = appState.catchFilter === 'today'
+                ? `${todayCount} Today`
+                : `${appState.catches.length} Total`;
+
+            const filtered = appState.catchFilter === 'today'
+                ? appState.catches.filter(c => isSameLocalDay(c.timestamp))
+                : appState.catches;
+
+            if (filtered.length === 0) {
+                const emptyText = appState.catchFilter === 'today'
+                    ? 'No catches logged yet today. Hook one and log it above to save the exact weather & tide pattern!'
+                    : 'Your catch log is empty. Log your first fish above to build your personal fishing journal!';
+                listEl.innerHTML = `
+                    <div class="rounded-2xl bg-slate-900/50 border border-dashed border-slate-700/80 p-6 text-center text-xs sm:text-sm text-slate-400">
+                        ${emptyText}
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(entry => {
+                const dt = new Date(entry.timestamp);
+                const timeStr = dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+                const dateStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                const sizeParts = [];
+                if (entry.lengthIn) sizeParts.push(`${escapeHtml(entry.lengthIn)}"`);
+                if (entry.weightLbs) sizeParts.push(`${escapeHtml(entry.weightLbs)} lbs`);
+                const sizeText = sizeParts.length ? sizeParts.join(' • ') : 'Size not recorded';
+
+                const w = entry.weather || {};
+                const weatherPill = w.tempF !== null && w.tempF !== undefined
+                    ? `${w.icon || '⛅'} ${w.tempF}°F ${escapeHtml(w.condition || '')} (${w.pressureInHg} inHg)`
+                    : 'Weather N/A';
+                const windPill = w.windSpeed !== null && w.windSpeed !== undefined
+                    ? `💨 ${w.windSpeed} mph ${escapeHtml(w.windDir || '')}`
+                    : 'Wind N/A';
+                const tidePill = w.tideHeight !== null && w.tideHeight !== undefined
+                    ? `🌊 ${w.tideHeight} ft ${escapeHtml(w.tideState || '')}`
+                    : 'Tide N/A';
+
+                const photoHtml = entry.photo
+                    ? `
+                        <button
+                            type="button"
+                            data-view-photo="${entry.id}"
+                            class="view-photo-btn shrink-0 rounded-2xl overflow-hidden border border-slate-700 hover:border-cyan-400 transition cursor-pointer group relative w-16 h-16 sm:w-20 sm:h-20"
+                            title="View full catch photo"
+                        >
+                            <img src="${entry.photo}" alt="${escapeHtml(entry.species)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                        </button>
+                    `
+                    : '';
+
+                const notesHtml = entry.notes
+                    ? `<p class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 leading-relaxed">📝 ${escapeHtml(entry.notes)}</p>`
+                    : '';
+
+                return `
+                    <div class="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-cyan-500/35 p-4 transition flex flex-col gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                ${photoHtml}
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(entry.species)}</span>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-xs font-bold">${sizeText}</span>
+                                    </div>
+                                    <div class="text-xs text-slate-300">
+                                        <span class="text-slate-400">Lure / Bait:</span> <span class="font-semibold text-amber-200">${escapeHtml(entry.lure)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right text-[11px] text-slate-400">
+                                    <div class="font-semibold text-slate-300">${timeStr}</div>
+                                    <div>${dateStr}</div>
+                                </div>
+                                <button
+                                    type="button"
+                                    data-delete-catch="${entry.id}"
+                                    class="delete-catch-btn w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700/70 flex items-center justify-center transition cursor-pointer"
+                                    title="Delete catch entry"
+                                    aria-label="Delete catch entry"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+
+                        ${notesHtml}
+
+                        <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-800/80 text-[11px]">
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300">📍 ${escapeHtml(w.location || 'Unknown')}</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-200">${weatherPill}</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-800 text-cyan-200">${windPill}</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-800 text-emerald-200">${tidePill}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.delete-catch-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-delete-catch');
+                    deleteCatchEntry(id);
+                });
+            });
+
+            listEl.querySelectorAll('.view-photo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-view-photo');
+                    const entry = appState.catches.find(c => c.id === id);
+                    if (entry) openPhotoLightbox(entry);
+                });
+            });
+        }
+
+        function renderCatchInsights() {
+            const bar = document.getElementById('catch-insights-bar');
+            if (!bar) return;
+
+            if (!appState.catches.length) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+
+            const speciesCounts = {};
+            const lureCounts = {};
+            let bestLength = 0;
+            let bestWeight = 0;
+            let bestLabel = 'Log size to track';
+
+            appState.catches.forEach(c => {
+                const sp = (c.species || '').trim();
+                const lr = (c.lure || '').trim();
+                if (sp) speciesCounts[sp] = (speciesCounts[sp] || 0) + 1;
+                if (lr) lureCounts[lr] = (lureCounts[lr] || 0) + 1;
+
+                const len = parseFloat(c.lengthIn) || 0;
+                const wt = parseFloat(c.weightLbs) || 0;
+                if (len > bestLength || (len === bestLength && wt > bestWeight)) {
+                    bestLength = len;
+                    bestWeight = wt;
+                    const parts = [];
+                    if (len > 0) parts.push(`${len}"`);
+                    if (wt > 0) parts.push(`${wt} lbs`);
+                    if (parts.length) bestLabel = `${sp} (${parts.join(' / ')})`;
+                } else if (bestLength === 0 && wt > bestWeight) {
+                    bestWeight = wt;
+                    bestLabel = `${sp} (${wt} lbs)`;
+                }
+            });
+
+            const topSpeciesEntry = Object.entries(speciesCounts).sort((a, b) => b[1] - a[1])[0];
+            const topLureEntry = Object.entries(lureCounts).sort((a, b) => b[1] - a[1])[0];
+
+            document.getElementById('insight-top-species').textContent = topSpeciesEntry
+                ? `${topSpeciesEntry[0]} (${topSpeciesEntry[1]})`
+                : '--';
+            document.getElementById('insight-top-lure').textContent = topLureEntry
+                ? `${topLureEntry[0]} (${topLureEntry[1]})`
+                : '--';
+            document.getElementById('insight-biggest-catch').textContent = bestLabel;
+        }
+
+        function handleCatchSubmit(e) {
+            e.preventDefault();
+            const speciesEl = document.getElementById('catch-species');
+            const lengthEl = document.getElementById('catch-length');
+            const weightEl = document.getElementById('catch-weight');
+            const lureEl = document.getElementById('catch-lure');
+            const notesEl = document.getElementById('catch-notes');
+
+            const species = speciesEl.value.trim();
+            const lure = lureEl.value.trim();
+            if (!species || !lure) {
+                showToast('Please enter both the fish type and lure/bait used.', 'info');
+                return;
+            }
+
+            const entry = {
+                id: `catch_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                timestamp: new Date().toISOString(),
+                species,
+                lengthIn: lengthEl.value.trim(),
+                weightLbs: weightEl.value.trim(),
+                lure,
+                notes: notesEl ? notesEl.value.trim() : '',
+                photo: pendingCatchPhotoDataUrl || null,
+                weather: getCurrentConditionsSnapshot()
+            };
+
+            appState.catches.unshift(entry);
+            if (!persistCatchesToStorage(appState.catches)) {
+                appState.catches.shift();
+                return;
+            }
+            renderCatchLog();
+
+            speciesEl.value = '';
+            lengthEl.value = '';
+            weightEl.value = '';
+            lureEl.value = '';
+            if (notesEl) notesEl.value = '';
+            clearPendingCatchPhoto();
+            showToast(`Logged ${species} with live weather & tide conditions!`, 'success');
+        }
+
+        function deleteCatchEntry(id) {
+            appState.catches = appState.catches.filter(c => c.id !== id);
+            persistCatchesToStorage(appState.catches);
+            renderCatchLog();
+            showToast('Catch removed from log.', 'info');
+        }
+
+        // ============================================================================
+        // FAVORITE FISHING SPOTS (LOCALSTORAGE PERSISTENCE)
+        // ============================================================================
+        const FAVORITES_STORAGE_KEY = 'tidecast_favorite_spots_v1';
+
+        function getSpotKey(loc) {
+            if (!loc || typeof loc.lat !== 'number' || typeof loc.lon !== 'number') return '';
+            return `${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}`;
+        }
+
+        function loadFavoritesFromStorage() {
+            try {
+                const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.warn('Unable to read favorites from localStorage:', err);
+                return [];
+            }
+        }
+
+        function persistFavoritesToStorage(list) {
+            try {
+                localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list));
+            } catch (err) {
+                console.warn('Unable to save favorites to localStorage:', err);
+            }
+        }
+
+        function isCurrentLocationSaved() {
+            if (!appState.location) return false;
+            const key = getSpotKey(appState.location);
+            return appState.favorites.some(spot => spot.key === key);
+        }
+
+        function updateSaveSpotButton() {
+            const btn = document.getElementById('save-spot-btn');
+            const icon = document.getElementById('save-spot-icon');
+            const text = document.getElementById('save-spot-text');
+            if (!btn || !icon || !text) return;
+
+            const saved = isCurrentLocationSaved();
+            if (saved) {
+                btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer';
+                icon.setAttribute('fill', 'currentColor');
+                text.textContent = 'Saved';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800/85 hover:bg-amber-500/20 text-slate-300 hover:text-amber-200 border border-slate-700/70 hover:border-amber-400/40 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer';
+                icon.setAttribute('fill', 'none');
+                text.textContent = 'Save Spot';
+            }
+        }
+
+        function renderSavedSpots() {
+            const container = document.getElementById('saved-spots-list');
+            if (!container) return;
+
+            if (appState.favorites.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 italic">No saved spots yet — tap Save Spot to bookmark this location.</span>`;
+                return;
+            }
+
+            const activeKey = appState.location ? getSpotKey(appState.location) : '';
+            container.innerHTML = appState.favorites.map(spot => {
+                const isActive = spot.key === activeKey;
+                const label = [spot.city, spot.state].filter(Boolean).join(', ') || 'Saved Spot';
+                return `
+                    <div class="inline-flex items-center rounded-xl border text-xs font-medium transition ${isActive ? 'bg-amber-500/20 border-amber-400/50 text-amber-100 shadow-sm shadow-amber-500/15' : 'bg-slate-800/80 border-slate-700/70 text-slate-200 hover:border-amber-400/40'}">
+                        <button
+                            type="button"
+                            data-fav-key="${spot.key}"
+                            class="fav-load-btn px-3 py-1.5 flex items-center gap-1.5 cursor-pointer hover:text-amber-200 transition"
+                            title="Load ${label}"
+                        >
+                            <span>${label}</span>
+                        </button>
+                        <button
+                            type="button"
+                            data-fav-remove="${spot.key}"
+                            class="fav-remove-btn pr-2.5 pl-1 py-1.5 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                            title="Remove ${label} from favorites"
+                            aria-label="Remove ${label} from favorites"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.fav-load-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-fav-key');
+                    const spot = appState.favorites.find(s => s.key === key);
+                    if (spot) {
+                        document.getElementById('location-input').value = [spot.city, spot.state].filter(Boolean).join(', ');
+                        loadForecastForLocation(spot);
+                    }
+                });
+            });
+
+            container.querySelectorAll('.fav-remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const key = btn.getAttribute('data-fav-remove');
+                    removeFavoriteSpot(key);
+                });
+            });
+        }
+
+        function toggleCurrentSpotFavorite() {
+            if (!appState.location) {
+                showToast('Load a fishing location first before saving.', 'info');
+                return;
+            }
+
+            const loc = appState.location;
+            const key = getSpotKey(loc);
+            const label = [loc.city, loc.state].filter(Boolean).join(', ') || 'Current Spot';
+            const existingIdx = appState.favorites.findIndex(s => s.key === key);
+
+            if (existingIdx >= 0) {
+                appState.favorites.splice(existingIdx, 1);
+                persistFavoritesToStorage(appState.favorites);
+                updateSaveSpotButton();
+                renderSavedSpots();
+                showToast(`Removed ${label} from saved spots.`, 'info');
+            } else {
+                appState.favorites.unshift({
+                    key,
+                    city: loc.city,
+                    state: loc.state,
+                    lat: loc.lat,
+                    lon: loc.lon,
+                    zip: loc.zip || ''
+                });
+                persistFavoritesToStorage(appState.favorites);
+                updateSaveSpotButton();
+                renderSavedSpots();
+                showToast(`Saved ${label} to favorite fishing spots!`, 'success');
+            }
+        }
+
+        function removeFavoriteSpot(key) {
+            const spot = appState.favorites.find(s => s.key === key);
+            appState.favorites = appState.favorites.filter(s => s.key !== key);
+            persistFavoritesToStorage(appState.favorites);
+            updateSaveSpotButton();
+            renderSavedSpots();
+            if (spot) {
+                const label = [spot.city, spot.state].filter(Boolean).join(', ');
+                showToast(`Removed ${label} from saved spots.`, 'info');
+            }
+        }
+
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                info: 'bg-slate-900/95 border-cyan-500/40 text-cyan-100',
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
+
+        function setLoading(isLoading, message = 'Fetching live weather, wind & NOAA tide data...') {
+            const bar = document.getElementById('loading-bar');
+            const text = document.getElementById('loading-text');
+            if (text) text.textContent = message;
+            if (bar) bar.classList.toggle('hidden', !isLoading);
+        }
+
+        function haversineMiles(lat1, lon1, lat2, lon2) {
+            const toRad = d => (d * Math.PI) / 180;
+            const R = 3958.8;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function degToCardinal(deg) {
+            const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+            const idx = Math.round((((deg % 360) + 360) % 360) / 22.5) % 16;
+            return dirs[idx];
+        }
+
+        function formatHourLabel(isoStr) {
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return isoStr;
+            return d.toLocaleTimeString([], { hour: 'numeric', hour12: true });
+        }
+
+        function formatTimeExact(dateObj) {
+            return dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+
+        function weatherCodeInfo(code, isDay = true) {
+            const map = {
+                0: { text: isDay ? 'Clear Skies' : 'Clear Night', icon: isDay ? '☀️' : '🌙' },
+                1: { text: 'Mostly Clear', icon: isDay ? '🌤️' : '🌙' },
+                2: { text: 'Partly Cloudy', icon: isDay ? '⛅' : '☁️' },
+                3: { text: 'Overcast', icon: '☁️' },
+                45: { text: 'Foggy', icon: '🌫️' },
+                48: { text: 'Rime Fog', icon: '🌫️' },
+                51: { text: 'Light Drizzle', icon: '🌦️' },
+                53: { text: 'Drizzle', icon: '🌦️' },
+                55: { text: 'Heavy Drizzle', icon: '🌧️' },
+                61: { text: 'Light Rain', icon: '🌦️' },
+                63: { text: 'Rain', icon: '🌧️' },
+                65: { text: 'Heavy Rain', icon: '🌧️' },
+                71: { text: 'Light Snow', icon: '🌨️' },
+                73: { text: 'Snow', icon: '❄️' },
+                75: { text: 'Heavy Snow', icon: '❄️' },
+                80: { text: 'Rain Showers', icon: '🌦️' },
+                81: { text: 'Showers', icon: '🌧️' },
+                82: { text: 'Heavy Showers', icon: '⛈️' },
+                95: { text: 'Thunderstorm', icon: '⛈️' },
+                96: { text: 'Storm & Hail', icon: '⛈️' },
+                99: { text: 'Severe Storm', icon: '⛈️' }
+            };
+            return map[code] || { text: 'Partly Cloudy', icon: '⛅' };
+        }
+
+        function computeMoonPhase(date = new Date()) {
+            const synodicMonth = 29.53058867;
+            const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+            const daysSince = (date.getTime() - knownNewMoon.getTime()) / 86400000;
+            const cycle = ((daysSince % synodicMonth) + synodicMonth) % synodicMonth;
+            const phaseRatio = cycle / synodicMonth;
+            const illumination = Math.round(((1 - Math.cos(2 * Math.PI * phaseRatio)) / 2) * 100);
+
+            let name = 'Waxing Crescent';
+            let emoji = '🌒';
+            if (phaseRatio < 0.03 || phaseRatio > 0.97) { name = 'New Moon'; emoji = '🌑'; }
+            else if (phaseRatio < 0.22) { name = 'Waxing Crescent'; emoji = '🌒'; }
+            else if (phaseRatio < 0.28) { name = 'First Quarter'; emoji = '🌓'; }
+            else if (phaseRatio < 0.47) { name = 'Waxing Gibbous'; emoji = '🌔'; }
+            else if (phaseRatio < 0.53) { name = 'Full Moon'; emoji = '🌕'; }
+            else if (phaseRatio < 0.72) { name = 'Waning Gibbous'; emoji = '🌖'; }
+            else if (phaseRatio < 0.78) { name = 'Last Quarter'; emoji = '🌗'; }
+            else { name = 'Waning Crescent'; emoji = '🌘'; }
+
+            const isSpringTide = illumination >= 90 || illumination <= 10;
+            return { name, emoji, illumination, isSpringTide, phaseRatio };
+        }
+
+        function computeSolunarWindows(date = new Date(), phaseRatio = 0.25) {
+            // Estimate lunar transit (overhead) hour from moon phase ratio (~12:00 at new moon, ~00:00 at full moon)
+            const transitHour = (12 + phaseRatio * 24) % 24;
+            const underfootHour = (transitHour + 12) % 24;
+            const minor1Hour = (transitHour + 6) % 24;
+
+            const fmtWindow = (startHr, durationHrs) => {
+                const start = new Date(date);
+                start.setHours(Math.floor(startHr), Math.round((startHr % 1) * 60), 0, 0);
+                const end = new Date(start.getTime() + durationHrs * 3600000);
+                return `${formatTimeExact(start)} – ${formatTimeExact(end)}`;
+            };
+
+            const nowHr = date.getHours() + date.getMinutes() / 60;
+            const nextMajorStart = Math.abs(transitHour - nowHr) <= Math.abs(underfootHour - nowHr)
+                ? transitHour
+                : underfootHour;
+
+            return {
+                major: fmtWindow(nextMajorStart, 2),
+                minor: fmtWindow(minor1Hour, 1)
+            };
+        }
+
+        // ============================================================================
+        // LOCATION, GEOCODING & WEATHER API SERVICES
+        // ============================================================================
+        const US_STATES = {
+            AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+            CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+            HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+            KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+            MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+            MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+            NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+            OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+            SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+            VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'
+        };
+
+        async function reverseGeocode(lat, lon) {
+            try {
+                const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const city = data.city || data.locality || data.principalSubdivision || 'Current Location';
+                    const state = data.principalSubdivisionCode
+                        ? data.principalSubdivisionCode.replace(/^US-/, '')
+                        : (data.principalSubdivision || data.countryCode || '');
+                    return { city, state, lat, lon, source: 'GPS' };
+                }
+            } catch (err) {
+                console.warn('Reverse geocode fallback:', err);
+            }
+            return { city: `${lat.toFixed(2)}, ${lon.toFixed(2)}`, state: '', lat, lon, source: 'GPS' };
+        }
+
+        async function fetchIpFallbackLocation() {
+            const providers = [
+                async () => {
+                    const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    const lat = parseFloat(data.latitude);
+                    const lon = parseFloat(data.longitude);
+                    if (isNaN(lat) || isNaN(lon)) return null;
+                    return {
+                        city: data.city || 'Your Area',
+                        state: data.region || data.country_code || '',
+                        lat,
+                        lon,
+                        source: 'Approx'
+                    };
+                },
+                async () => {
+                    const res = await fetch('https://ipwho.is/');
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    if (!data.success || typeof data.latitude !== 'number') return null;
+                    return {
+                        city: data.city || 'Your Area',
+                        state: data.region_code || data.region || data.country_code || '',
+                        lat: data.latitude,
+                        lon: data.longitude,
+                        source: 'Approx'
+                    };
+                }
+            ];
+
+            for (const getLoc of providers) {
+                try {
+                    const loc = await getLoc();
+                    if (loc) return loc;
+                } catch (err) {
+                    console.warn('IP geolocation provider unavailable:', err);
+                }
+            }
+
+            return {
+                city: 'Outer Banks',
+                state: 'NC',
+                lat: 35.9582,
+                lon: -75.6201,
+                zip: '27948',
+                source: 'Default'
+            };
+        }
+
+        const LAST_LOC_STORAGE_KEY = 'tidecast_last_location_v1';
+
+        function saveLastLocation(loc) {
+            if (!loc || typeof loc.lat !== 'number' || typeof loc.lon !== 'number') return;
+            try {
+                localStorage.setItem(LAST_LOC_STORAGE_KEY, JSON.stringify({
+                    city: loc.city,
+                    state: loc.state,
+                    lat: loc.lat,
+                    lon: loc.lon,
+                    zip: loc.zip || '',
+                    source: loc.source || 'Saved'
+                }));
+            } catch (err) {
+                console.warn('Unable to save last location:', err);
+            }
+        }
+
+        function loadLastLocation() {
+            try {
+                const raw = localStorage.getItem(LAST_LOC_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+                    return parsed;
+                }
+            } catch (err) {
+                console.warn('Unable to read last location:', err);
+            }
+            return null;
+        }
+
+        function loadMyLocation(isInitialLoad = false) {
+            // On initial load, immediately restore the user's last searched/saved spot if available
+            if (isInitialLoad) {
+                const remembered = loadLastLocation();
+                if (remembered) {
+                    loadForecastForLocation(remembered);
+                    return;
+                }
+            }
+
+            setLoading(true, 'Detecting your location...');
+
+            const handleFallback = async (reasonMsg) => {
+                const fallbackLoc = await fetchIpFallbackLocation();
+                if (!isInitialLoad && reasonMsg) {
+                    showToast(reasonMsg, 'info');
+                    const input = document.getElementById('location-input');
+                    if (input) input.focus();
+                }
+                await loadForecastForLocation(fallbackLoc);
+            };
+
+            if (!navigator.geolocation) {
+                handleFallback('GPS is blocked in this preview — loaded your approximate area. Type your city or zip above and TideCast will remember it!');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    const loc = await reverseGeocode(lat, lon);
+                    if (!isInitialLoad) {
+                        showToast(`Updated to your GPS location (${loc.city}).`, 'success');
+                    }
+                    await loadForecastForLocation(loc);
+                },
+                (err) => {
+                    console.warn('Geolocation unavailable:', err);
+                    const msg = 'Phone GPS is blocked inside the preview — loaded your approximate area. Type your city or zip above and TideCast will remember it!';
+                    handleFallback(msg);
+                },
+                { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+            );
+        }
+
+        async function loadByQuery(rawQuery) {
+            const query = rawQuery.trim();
+            if (!query) return;
+
+            setLoading(true, `Searching for "${query}"...`);
+            try {
+                // 5-digit US Zip Code Lookup
+                if (/^\d{5}$/.test(query)) {
+                    const zipRes = await fetch(`https://api.zippopotam.us/us/${query}`);
+                    if (zipRes.ok) {
+                        const zipData = await zipRes.json();
+                        const place = zipData.places && zipData.places[0];
+                        if (place) {
+                            await loadForecastForLocation({
+                                city: place['place name'],
+                                state: place['state abbreviation'] || place['state'],
+                                lat: parseFloat(place.latitude),
+                                lon: parseFloat(place.longitude),
+                                zip: query,
+                                source: 'Search'
+                            });
+                            return;
+                        }
+                    }
+                }
+
+                // City / State / Place Search via Open-Meteo Geocoding
+                const parts = query.split(',').map(p => p.trim()).filter(Boolean);
+                const searchName = parts[0] || query;
+                const stateFilter = (parts[1] || '').toUpperCase();
+                const stateFull = US_STATES[stateFilter] ? US_STATES[stateFilter].toLowerCase() : stateFilter.toLowerCase();
+
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchName)}&count=10&language=en&format=json`);
+                if (!geoRes.ok) throw new Error('Geocoding service error');
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || !geoData.results.length) {
+                    setLoading(false);
+                    showToast(`Could not find "${query}". Try a city name or 5-digit US zip code.`, 'error');
+                    return;
+                }
+
+                let match = geoData.results[0];
+                if (stateFilter) {
+                    const filtered = geoData.results.find(r => {
+                        const admin = (r.admin1 || '').toLowerCase();
+                        const country = (r.country_code || '').toLowerCase();
+                        return admin === stateFull || admin.includes(stateFull) || country === stateFilter.toLowerCase();
+                    });
+                    if (filtered) match = filtered;
+                }
+
+                await loadForecastForLocation({
+                    city: match.name,
+                    state: match.admin1 || match.country_code || '',
+                    lat: match.latitude,
+                    lon: match.longitude,
+                    source: 'Search'
+                });
+            } catch (err) {
+                console.error('Location search failed:', err);
+                setLoading(false);
+                showToast('Unable to look up that location right now. Please try again.', 'error');
+            }
+        }
+
+        async function fetchWeather(lat, lon) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=2`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Open-Meteo weather request failed');
+            return await res.json();
+        }
+
+        function findNearestNoaaStation(lat, lon) {
+            let best = null;
+            let minDist = Infinity;
+            for (const st of NOAA_STATIONS) {
+                const d = haversineMiles(lat, lon, st.lat, st.lon);
+                if (d < minDist) {
+                    minDist = d;
+                    best = { ...st, distanceMiles: d };
+                }
+            }
+            return best;
+        }
+
+        function generateHarmonicTides(startDate, lat, lon) {
+            const periodHours = 12.42;
+            const phaseOffset = ((Math.abs(lat) + Math.abs(lon)) % 6);
+            const hourlyHeights = [];
+            for (let i = 0; i < 24; i++) {
+                const t = new Date(startDate.getTime() + i * 3600000);
+                const hrs = t.getHours() + t.getMinutes() / 60;
+                const h = 2.2 + 1.6 * Math.sin(((hrs + phaseOffset) / periodHours) * 2 * Math.PI);
+                hourlyHeights.push({ time: t, height: Number(h.toFixed(2)) });
+            }
+
+            const hilo = [];
+            for (let i = 1; i < hourlyHeights.length - 1; i++) {
+                const prev = hourlyHeights[i - 1].height;
+                const curr = hourlyHeights[i].height;
+                const next = hourlyHeights[i + 1].height;
+                if (curr >= prev && curr > next) {
+                    hilo.push({ type: 'H', time: hourlyHeights[i].time, height: curr });
+                } else if (curr <= prev && curr < next) {
+                    hilo.push({ type: 'L', time: hourlyHeights[i].time, height: curr });
+                }
+            }
+
+            return {
+                stationName: 'Inland / Solunar Harmonic Estimate',
+                isLiveNoaa: false,
+                hourlyHeights,
+                hilo: hilo.slice(0, 4),
+                waterTempF: null
+            };
+        }
+
+        async function fetchNoaaTides(lat, lon, startDate) {
+            const nearest = findNearestNoaaStation(lat, lon);
+            if (!nearest || nearest.distanceMiles > 130) {
+                return generateHarmonicTides(startDate, lat, lon);
+            }
+
+            const pad = n => String(n).padStart(2, '0');
+            const fmtDate = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+            const beginDate = fmtDate(startDate);
+            const endDate = fmtDate(new Date(startDate.getTime() + 48 * 3600000));
+
+            try {
+                const [hourlyRes, hiloRes, waterRes] = await Promise.all([
+                    fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=TideCast&begin_date=${beginDate}&end_date=${endDate}&datum=MLLW&station=${nearest.id}&time_zone=lst_ldt&units=english&interval=h&format=json`),
+                    fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=TideCast&begin_date=${beginDate}&end_date=${endDate}&datum=MLLW&station=${nearest.id}&time_zone=lst_ldt&units=english&interval=hilo&format=json`),
+                    fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_temperature&application=TideCast&date=latest&station=${nearest.id}&time_zone=lst_ldt&units=english&format=json`).catch(() => null)
+                ]);
+
+                if (!hourlyRes.ok || !hiloRes.ok) throw new Error('NOAA response error');
+
+                const hourlyJson = await hourlyRes.json();
+                const hiloJson = await hiloRes.json();
+
+                if (!hourlyJson.predictions || !hiloJson.predictions) throw new Error('Missing NOAA predictions');
+
+                const parseNoaaTime = str => new Date(str.replace(' ', 'T'));
+                const nowMs = startDate.getTime() - 30 * 60000;
+
+                const hourlyHeights = hourlyJson.predictions
+                    .map(p => ({ time: parseNoaaTime(p.t), height: parseFloat(p.v) }))
+                    .filter(p => p.time.getTime() >= nowMs)
+                    .slice(0, 24);
+
+                const hilo = hiloJson.predictions
+                    .map(p => ({ type: p.type, time: parseNoaaTime(p.t), height: parseFloat(p.v) }))
+                    .filter(p => p.time.getTime() >= nowMs)
+                    .slice(0, 4);
+
+                let waterTempF = null;
+                if (waterRes && waterRes.ok) {
+                    const wJson = await waterRes.json();
+                    if (wJson.data && wJson.data[0] && wJson.data[0].v) {
+                        waterTempF = Math.round(parseFloat(wJson.data[0].v));
+                    }
+                }
+
+                if (hourlyHeights.length < 12) throw new Error('Insufficient NOAA hours');
+
+                return {
+                    stationName: `${nearest.name} (${Math.round(nearest.distanceMiles)} mi)`,
+                    isLiveNoaa: true,
+                    hourlyHeights,
+                    hilo,
+                    waterTempF
+                };
+            } catch (err) {
+                console.warn('NOAA fetch failed, using harmonic fallback:', err);
+                return generateHarmonicTides(startDate, lat, lon);
+            }
+        }
+
+        // ============================================================================
+        // FISHING BITE SCORE & REPORT ENGINE
+        // ============================================================================
+        function computeHourlyBiteScore(hour, prevHour, tideChange, moon) {
+            let score = 55;
+            const reasons = [];
+
+            const absTideDelta = Math.abs(tideChange);
+            if (absTideDelta >= 0.35) {
+                score += 14;
+                reasons.push('Strong moving tide');
+            } else if (absTideDelta >= 0.15) {
+                score += 8;
+                reasons.push('Steady tidal current');
+            } else {
+                score -= 6;
+                reasons.push('Slack water period');
+            }
+
+            const pressInHg = hour.pressureInHg;
+            const pressDiff = prevHour ? (pressInHg - prevHour.pressureInHg) : 0;
+            if (pressDiff <= -0.02) {
+                score += 12;
+                reasons.push('Falling barometer (pre-front bite)');
+            } else if (pressInHg >= 29.85 && pressInHg <= 30.15) {
+                score += 6;
+                reasons.push('Steady ideal pressure');
+            } else if (pressDiff >= 0.04) {
+                score -= 5;
+                reasons.push('Rapidly rising pressure');
+            }
+
+            if (hour.windSpeed >= 4 && hour.windSpeed <= 12) {
+                score += 8;
+                reasons.push('Ideal surface chop');
+            } else if (hour.windSpeed > 18) {
+                score -= 14;
+                reasons.push('High winds / rough chop');
+            } else if (hour.windSpeed < 3) {
+                score -= 3;
+                reasons.push('Glass-calm water');
+            }
+
+            const hr = new Date(hour.time).getHours();
+            if ((hr >= 5 && hr <= 8) || (hr >= 17 && hr <= 20)) {
+                score += 10;
+                reasons.push('Dawn/dusk feeding window');
+            }
+
+            if (hour.cloudCover >= 50 && hour.cloudCover <= 90) {
+                score += 5;
+                reasons.push('Good cloud cover');
+            }
+
+            if (hour.precipProb >= 75) {
+                score -= 8;
+                reasons.push('Heavy rain likely');
+            }
+
+            if (moon && moon.isSpringTide) {
+                score += 6;
+                reasons.push(`${moon.name} solunar boost`);
+            }
+
+            score = Math.max(15, Math.min(98, Math.round(score)));
+            return { score, reasons: reasons.slice(0, 4) };
+        }
+
+        function getScoreRating(score) {
+            if (score >= 80) {
+                return {
+                    label: 'Excellent Bite',
+                    color: '#10b981',
+                    pillClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35'
+                };
+            }
+            if (score >= 65) {
+                return {
+                    label: 'Good Bite',
+                    color: '#22d3ee',
+                    pillClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/35'
+                };
+            }
+            if (score >= 48) {
+                return {
+                    label: 'Fair Bite',
+                    color: '#f59e0b',
+                    pillClass: 'bg-amber-500/20 text-amber-300 border-amber-400/35'
+                };
+            }
+            return {
+                label: 'Slow Bite',
+                color: '#f43f5e',
+                pillClass: 'bg-rose-500/20 text-rose-300 border-rose-400/35'
+            };
+        }
+
+        function buildFishingReport(hourly, tides, moon, targetSpecies = 'all') {
+            const now = hourly[0];
+            const rating = getScoreRating(now.biteScore);
+
+            let bestIdx = 0;
+            let bestScore = -1;
+            hourly.forEach((h, idx) => {
+                if (h.biteScore > bestScore) {
+                    bestScore = h.biteScore;
+                    bestIdx = idx;
+                }
+            });
+            const bestHour = hourly[bestIdx];
+            const bestWindowEnd = hourly[Math.min(bestIdx + 2, hourly.length - 1)];
+
+            const futurePress = hourly[Math.min(6, hourly.length - 1)].pressureInHg;
+            const pressDelta6h = futurePress - now.pressureInHg;
+            let pressTrendLabel = 'Steady';
+            if (pressDelta6h <= -0.04) pressTrendLabel = 'Falling ↓';
+            else if (pressDelta6h >= 0.04) pressTrendLabel = 'Rising ↑';
+
+            const speciesGuides = {
+                redfish: {
+                    name: 'Redfish',
+                    tactics: now.windSpeed < 6
+                        ? 'Sight-cast gold spoons, weedless paddletails, or live shrimp/crab along shallow marsh grass edges and oyster flats.'
+                        : 'Use noisy topwater plugs, dark-colored paddletails on 1/4 oz jigheads, or cut mullet in wind-blown pockets and mud flats.',
+                    tideNote: 'Redfish feed aggressively on incoming water flooding into spartina grass and stack at creek mouths during the first half of the outgoing tide.'
+                },
+                trout: {
+                    name: 'Speckled Trout',
+                    tactics: now.cloudCover > 55
+                        ? 'Work suspending twitchbaits (MirrOlure) or walk-the-dog topwaters over 3–5 ft grass beds and shell reefs.'
+                        : 'Drift live shrimp or soft-plastic jerkbaits under a popping cork along drop-offs and deeper channel edges.',
+                    tideNote: 'Speckled trout rely on moving water to ambush shrimp and glass minnows — prioritize clean water with steady current.'
+                },
+                flounder: {
+                    name: 'Flounder',
+                    tactics: 'Slow-drag a 1/4–3/8 oz bucktail or Gulp! swimming mullet right along the bottom; live finger mullet or mud minnows on a Carolina rig are top producers.',
+                    tideNote: 'Set up near creek mouths, dock pilings, and sandy drop-offs where outgoing current funnels bait past ambush-ready flounder.'
+                },
+                striper: {
+                    name: 'Striped Bass',
+                    tactics: now.windSpeed >= 8
+                        ? 'Cast large paddletails, bucktails, or surface poppers into whitewater rips, bridge shadow lines, and wind-blown rocky points.'
+                        : 'Slow-roll soft plastics or troll deep-diving plugs along channel ledges and bait balls.',
+                    tideNote: 'Stripers love heavy tidal movement — target peak incoming or outgoing current around inlets, jetties, and bridge pilings.'
+                },
+                bass: {
+                    name: 'Largemouth Bass',
+                    tactics: now.cloudCover > 55 || now.windSpeed >= 7
+                        ? 'Cover water with spinnerbaits, chatterbaits, or squarebill crankbaits along wind-blown banks, laydowns, and points.'
+                        : 'Go finesse with wacky-rigged Senkos, shaky heads, or Texas-rigged creature baits pitched tight to shade and docks.',
+                    tideNote: `Freshwater bass respond strongly to barometric shifts (${pressTrendLabel.toLowerCase()} at ${now.pressureInHg.toFixed(2)} inHg) and low-light dawn/dusk windows.`
+                },
+                snook: {
+                    name: 'Snook',
+                    tactics: 'Pitch live pilchards, pinfish, or white flare jigs tight to mangrove shorelines, dock lights, and pass current seams.',
+                    tideNote: 'Snook stage heavily in passes and mangrove points during strong moving tides — especially when water is warm and bait is flushing out.'
+                }
+            };
+
+            const activeGuide = speciesGuides[targetSpecies] || null;
+
+            let tactics = '';
+            if (activeGuide) {
+                tactics = activeGuide.tactics;
+            } else if (now.cloudCover > 60 || now.windSpeed >= 8) {
+                tactics = 'Cloud cover and surface chop favor moving reaction baits: try paddletail swimbaits, spinnerbaits, or topwater walk-the-dog plugs along wind-blown banks and points.';
+            } else if (now.windSpeed < 6) {
+                tactics = 'Calm, clear surface calls for finesse presentations: downsize leader line and work soft-plastic jerkbaits, live shrimp/minnows under a popping cork, or slow-rolled jigs.';
+            } else {
+                tactics = 'Balanced conditions support versatile rigs: start shallow with twitchbaits or topwaters during low light, then transition to Carolina-rigged live bait or weighted jigs near drop-offs.';
+            }
+
+            let windAdvice = '';
+            if (now.windSpeed <= 6) {
+                windAdvice = `Light ${now.windDirText} breeze (${now.windSpeed} mph) makes sight-fishing and long drifts easy. Approach shallow flats quietly to avoid spooking fish.`;
+            } else if (now.windSpeed <= 14) {
+                windAdvice = `Moderate ${now.windDirText} wind (${now.windSpeed} mph, gusts ${now.windGusts} mph) pushes baitfish against leeward shorelines. Position upwind and cast with the wind into current seams.`;
+            } else {
+                windAdvice = `Strong ${now.windDirText} winds (${now.windSpeed} mph, gusts ${now.windGusts} mph) will create heavy chop. Target protected backwaters, marsh creeks, docks, or leeward jetties for safer, cleaner water.`;
+            }
+
+            const tideMoving = Math.abs(now.tideDelta) >= 0.15;
+            const tideVerb = now.tideDelta > 0.08 ? 'incoming (rising)' : now.tideDelta < -0.08 ? 'outgoing (falling)' : 'near slack';
+            const tideAdvice = activeGuide
+                ? activeGuide.tideNote
+                : `Water is currently ${tideVerb} at ${now.tideHeight.toFixed(1)} ft with a ${pressTrendLabel.toLowerCase()} barometer (${now.pressureInHg.toFixed(2)} inHg). ${
+                    tideMoving
+                        ? 'Focus on pinch points, creek mouths, and oyster bars where moving current funnels bait.'
+                        : 'Bite may slow during slack water — fish deeper structure and wait for the tide turn to trigger active feeding.'
+                }`;
+
+            const targetPrefix = activeGuide ? `${activeGuide.name} outlook: ` : '';
+            const overview = `${targetPrefix}${rating.label} conditions right now (${now.biteScore}/100) with ${now.condition.toLowerCase()}, ${Math.round(now.temp)}°F air, and ${now.windSpeed} mph ${now.windDirText} winds. ${
+                moon.isSpringTide ? `The ${moon.name} creates stronger tidal swings and boosted solunar activity.` : `Under a ${moon.name} (${moon.illumination}% illumination), focus on peak current periods.`
+            }`;
+
+            const solunar = computeSolunarWindows(new Date(now.time), moon.phaseRatio);
+
+            return {
+                rating,
+                pressTrendLabel,
+                bestWindowText: `${formatHourLabel(bestHour.time)} – ${formatHourLabel(bestWindowEnd.time)} (${bestScore}/100)`,
+                solunarText: `Major: ${solunar.major} • Minor: ${solunar.minor}`,
+                overview,
+                tactics,
+                windAdvice,
+                tideAdvice
+            };
+        }
+
+        // ============================================================================
+        // MASTER LOAD PIPELINE
+        // ============================================================================
+        async function loadForecastForLocation(loc) {
+            setLoading(true, `Loading weather & tides for ${loc.city}...`);
+            try {
+                const weatherData = await fetchWeather(loc.lat, loc.lon);
+                const now = new Date();
+                const hourlyTimes = weatherData.hourly.time;
+
+                let startIdx = hourlyTimes.findIndex(t => new Date(t).getTime() >= now.getTime() - 3600000);
+                if (startIdx < 0) startIdx = 0;
+
+                const startDate = new Date(hourlyTimes[startIdx]);
+                const tides = await fetchNoaaTides(loc.lat, loc.lon, startDate);
+                const moon = computeMoonPhase(startDate);
+
+                const hourly = [];
+                for (let i = 0; i < 24; i++) {
+                    const idx = startIdx + i;
+                    if (idx >= hourlyTimes.length) break;
+
+                    const tideObj = tides.hourlyHeights[i] || tides.hourlyHeights[tides.hourlyHeights.length - 1] || { height: 2.0 };
+                    const nextTideObj = tides.hourlyHeights[i + 1] || tideObj;
+                    const tideDelta = Number((nextTideObj.height - tideObj.height).toFixed(2));
+                    const wInfo = weatherCodeInfo(weatherData.hourly.weather_code[idx], weatherData.hourly.is_day[idx] === 1);
+                    const pressHpa = weatherData.hourly.surface_pressure[idx] || 1013;
+                    const pressInHg = Number((pressHpa * 0.02953).toFixed(2));
+                    const windDeg = weatherData.hourly.wind_direction_10m[idx] || 0;
+
+                    const hourEntry = {
+                        time: hourlyTimes[idx],
+                        temp: weatherData.hourly.temperature_2m[idx],
+                        feelsLike: weatherData.hourly.apparent_temperature[idx],
+                        precipProb: weatherData.hourly.precipitation_probability[idx] || 0,
+                        weatherCode: weatherData.hourly.weather_code[idx],
+                        condition: wInfo.text,
+                        icon: wInfo.icon,
+                        cloudCover: weatherData.hourly.cloud_cover[idx] || 0,
+                        pressureInHg: pressInHg,
+                        windSpeed: Math.round(weatherData.hourly.wind_speed_10m[idx] || 0),
+                        windGusts: Math.round(weatherData.hourly.wind_gusts_10m[idx] || 0),
+                        windDeg,
+                        windDirText: degToCardinal(windDeg),
+                        tideHeight: tideObj.height,
+                        tideDelta
+                    };
+
+                    const prevHour = hourly[i - 1] || null;
+                    const bite = computeHourlyBiteScore(hourEntry, prevHour, tideDelta, moon);
+                    hourEntry.biteScore = bite.score;
+                    hourEntry.biteReasons = bite.reasons;
+
+                    hourly.push(hourEntry);
+                }
+
+                const avgAir = hourly.slice(0, 12).reduce((s, h) => s + h.temp, 0) / Math.max(1, Math.min(12, hourly.length));
+                const waterTempF = tides.waterTempF !== null ? tides.waterTempF : Math.round(avgAir * 0.85 + 8);
+
+                appState.location = loc;
+                appState.hourly = hourly;
+                appState.tides = tides;
+                appState.sunrise = weatherData.daily && weatherData.daily.sunrise ? formatTimeExact(new Date(weatherData.daily.sunrise[0])) : '6:30 AM';
+                appState.sunset = weatherData.daily && weatherData.daily.sunset ? formatTimeExact(new Date(weatherData.daily.sunset[0])) : '7:15 PM';
+                appState.moon = moon;
+                appState.waterTempF = waterTempF;
+                appState.selectedHourIndex = 0;
+
+                if (loc.source === 'Search' || loc.source === 'GPS' || loc.source === 'Saved') {
+                    saveLastLocation(loc);
+                }
+
+                renderAll();
+            } catch (err) {
+                console.error('Forecast load failed:', err);
+                showToast('Could not reach live weather servers. Please try again.', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ============================================================================
+        // RENDERING FUNCTIONS
+        // ============================================================================
+        function renderAll() {
+            const { location, hourly, tides, moon, sunrise, sunset, waterTempF } = appState;
+            if (!hourly.length) return;
+
+            const now = hourly[0];
+            const report = buildFishingReport(hourly, tides, moon, appState.targetSpecies);
+
+            document.getElementById('location-label').textContent = [location.city, location.state].filter(Boolean).join(', ');
+            const badgeText = location.source === 'GPS'
+                ? 'Phone GPS'
+                : location.source === 'Approx'
+                    ? 'Approx Area'
+                    : (location.zip ? `ZIP ${location.zip}` : 'Saved Location');
+            document.getElementById('source-badge').textContent = badgeText;
+
+            document.getElementById('current-temp').textContent = `${Math.round(now.temp)}°`;
+            document.getElementById('current-condition').textContent = now.condition;
+            document.getElementById('current-feels').textContent = `Feels like ${Math.round(now.feelsLike)}°F`;
+            document.getElementById('current-icon').textContent = now.icon;
+
+            document.getElementById('stat-pressure').textContent = `${now.pressureInHg.toFixed(2)} inHg`;
+            document.getElementById('stat-pressure-trend').textContent = report.pressTrendLabel;
+            document.getElementById('stat-water-temp').textContent = `${waterTempF}°F`;
+            document.getElementById('stat-water-note').textContent = tides.waterTempF !== null ? 'NOAA Buoy' : 'Estimated';
+            document.getElementById('stat-precip').textContent = `${now.precipProb}% rain`;
+            document.getElementById('stat-clouds').textContent = `${now.cloudCover}% clouds`;
+            document.getElementById('stat-sunrise').textContent = sunrise;
+            document.getElementById('stat-sunset').textContent = sunset;
+            document.getElementById('stat-moon').textContent = `${moon.emoji} ${moon.name}`;
+            document.getElementById('stat-moon-illum').textContent = `${moon.illumination}% illum`;
+
+            document.getElementById('wind-speed').textContent = now.windSpeed;
+            document.getElementById('wind-dir-text').textContent = now.windDirText;
+            document.getElementById('wind-gusts').textContent = `Gusts ${now.windGusts} mph • ${Math.round(now.windDeg)}°`;
+            document.getElementById('compass-needle').style.transform = `rotate(${now.windDeg}deg)`;
+
+            const windBadge = document.getElementById('wind-rating-badge');
+            if (now.windSpeed <= 12) {
+                windBadge.textContent = 'Fishable';
+                windBadge.className = 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+            } else if (now.windSpeed <= 18) {
+                windBadge.textContent = 'Breezy';
+                windBadge.className = 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30';
+            } else {
+                windBadge.textContent = 'Rough';
+                windBadge.className = 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/30';
+            }
+
+            const ring = document.getElementById('bite-ring-progress');
+            const circumference = 263.89;
+            ring.style.strokeDashoffset = circumference - (now.biteScore / 100) * circumference;
+            ring.style.stroke = report.rating.color;
+
+            document.getElementById('bite-score-num').textContent = now.biteScore;
+            const pill = document.getElementById('bite-rating-pill');
+            pill.textContent = report.rating.label;
+            pill.className = `px-2.5 py-0.5 rounded-xl text-xs font-bold border ${report.rating.pillClass}`;
+            document.getElementById('bite-summary-short').textContent = now.biteReasons.slice(0, 2).join(' • ') || 'Active feeding conditions.';
+            document.getElementById('best-window-label').textContent = `Peak Window: ${report.bestWindowText}`;
+            const solunarEl = document.getElementById('solunar-window-label');
+            if (solunarEl) solunarEl.textContent = `🌙 ${report.solunarText}`;
+            document.getElementById('bite-factors').innerHTML = now.biteReasons.map(r =>
+                `<span class="px-2.5 py-1 rounded-xl bg-slate-900/75 border border-slate-700/70 text-[11px] text-slate-300">${r}</span>`
+            ).join('');
+
+            document.getElementById('report-overview').textContent = report.overview;
+            document.getElementById('report-tactics').textContent = report.tactics;
+            document.getElementById('report-wind-advice').textContent = report.windAdvice;
+            document.getElementById('report-tide-advice').textContent = report.tideAdvice;
+
+            renderTideChart();
+            renderHourlyViews();
+            selectHour(0);
+            updateSaveSpotButton();
+            renderSavedSpots();
+            updateCatchSnapshotPreview();
+        }
+
+        function renderTideChart() {
+            const { tides, hourly } = appState;
+            const container = document.getElementById('tide-chart-container');
+            const hiloGrid = document.getElementById('tide-hilo-grid');
+            const now = hourly[0];
+
+            document.getElementById('tide-source-badge').textContent = tides.isLiveNoaa ? 'NOAA Live' : 'Solunar Est.';
+            document.getElementById('tide-station-name').textContent = tides.stationName;
+
+            const stateLabel = now.tideDelta > 0.08 ? '↗ Incoming (Rising)' : now.tideDelta < -0.08 ? '↘ Outgoing (Falling)' : '↔ Slack Water';
+            document.getElementById('tide-current-state').textContent = stateLabel;
+            document.getElementById('tide-current-height').textContent = `Current: ${now.tideHeight.toFixed(2)} ft`;
+
+            hiloGrid.innerHTML = (tides.hilo || []).map(item => {
+                const isHigh = item.type === 'H';
+                return `
+                    <div class="rounded-2xl bg-slate-900/70 border ${isHigh ? 'border-cyan-500/35' : 'border-slate-700/70'} p-3">
+                        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider ${isHigh ? 'text-cyan-300' : 'text-amber-300'}">
+                            <span>${isHigh ? '▲ High Tide' : '▼ Low Tide'}</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-white mt-1">${formatTimeExact(item.time)}</div>
+                        <div class="text-xs text-slate-400">${item.height.toFixed(2)} ft</div>
+                    </div>
+                `;
+            }).join('');
+
+            const width = 620;
+            const height = 195;
+            const padX = 26;
+            const padTop = 24;
+            const padBottom = 32;
+            const plotW = width - padX * 2;
+            const plotH = height - padTop - padBottom;
+
+            const heights = hourly.map(h => h.tideHeight);
+            const minH = Math.min(...heights) - 0.5;
+            const maxH = Math.max(...heights) + 0.5;
+            const range = Math.max(0.5, maxH - minH);
+
+            const pts = hourly.map((h, i) => {
+                const x = padX + (i / Math.max(1, hourly.length - 1)) * plotW;
+                const y = padTop + plotH - ((h.tideHeight - minH) / range) * plotH;
+                return { x, y, h, i };
+            });
+
+            let linePath = `M ${pts[0].x} ${pts[0].y}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const curr = pts[i];
+                const next = pts[i + 1];
+                const midX = (curr.x + next.x) / 2;
+                linePath += ` C ${midX} ${curr.y}, ${midX} ${next.y}, ${next.x} ${next.y}`;
+            }
+            const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${padTop + plotH} L ${pts[0].x} ${padTop + plotH} Z`;
+
+            const labelsHtml = pts
+                .filter((_, idx) => idx % 3 === 0)
+                .map(p => `<text x="${p.x}" y="${height - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${formatHourLabel(p.h.time)}</text>`)
+                .join('');
+
+            const dotsHtml = pts.map(p => `
+                <g class="tide-point cursor-pointer" data-hour-idx="${p.i}">
+                    <circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent" />
+                    <circle class="tide-dot" cx="${p.x}" cy="${p.y}" r="${p.i === appState.selectedHourIndex ? 5.5 : 3}" fill="${p.i === appState.selectedHourIndex ? '#fbbf24' : '#38bdf8'}" stroke="#0f172a" stroke-width="1.5" />
+                </g>
+            `).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <defs>
+                        <linearGradient id="tideGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
+                        </linearGradient>
+                    </defs>
+                    <line x1="${padX}" y1="${padTop + plotH}" x2="${width - padX}" y2="${padTop + plotH}" stroke="rgba(148,163,184,0.2)" stroke-width="1" />
+                    <path d="${areaPath}" fill="url(#tideGrad)" />
+                    <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                    ${labelsHtml}
+                    ${dotsHtml}
+                </svg>
+            `;
+
+            container.querySelectorAll('.tide-point').forEach(el => {
+                el.addEventListener('click', () => {
+                    selectHour(parseInt(el.getAttribute('data-hour-idx'), 10));
+                });
+            });
+        }
+
+        function renderHourlyViews() {
+            const cardsEl = document.getElementById('hourly-cards-view');
+            const tbodyEl = document.getElementById('hourly-table-body');
+
+            cardsEl.innerHTML = appState.hourly.map((h, idx) => {
+                const rating = getScoreRating(h.biteScore);
+                const tideArrow = h.tideDelta > 0.06 ? '↗' : h.tideDelta < -0.06 ? '↘' : '↔';
+                return `
+                    <button
+                        type="button"
+                        data-hour-idx="${idx}"
+                        class="hour-card shrink-0 w-32 rounded-2xl p-3.5 text-left border transition cursor-pointer flex flex-col justify-between gap-2 bg-slate-900/75 border-slate-800 hover:border-cyan-400/50"
+                    >
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-xs font-bold text-slate-200">${idx === 0 ? 'Now' : formatHourLabel(h.time)}</span>
+                            <span class="text-lg leading-none">${h.icon}</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-extrabold text-white">${Math.round(h.temp)}°</div>
+                            <div class="text-[11px] text-slate-400">${h.precipProb}% rain</div>
+                        </div>
+                        <div class="space-y-1 pt-2 border-t border-slate-800/80 text-[11px]">
+                            <div class="flex items-center justify-between text-cyan-300 font-semibold">
+                                <span>${h.windSpeed} mph ${h.windDirText}</span>
+                                <span style="display:inline-block; transform: rotate(${h.windDeg}deg)">↓</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-300">
+                                <span>Tide ${tideArrow}</span>
+                                <span>${h.tideHeight.toFixed(1)} ft</span>
+                            </div>
+                        </div>
+                        <div class="mt-1 px-2 py-0.5 rounded-lg text-[11px] font-bold text-center border ${rating.pillClass}">
+                            Bite ${h.biteScore}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            tbodyEl.innerHTML = appState.hourly.map((h, idx) => {
+                const rating = getScoreRating(h.biteScore);
+                const tideArrow = h.tideDelta > 0.06 ? '↗ Rising' : h.tideDelta < -0.06 ? '↘ Falling' : '↔ Slack';
+                return `
+                    <tr data-hour-idx="${idx}" class="hour-row hover:bg-cyan-500/10 transition cursor-pointer">
+                        <td class="py-3 px-3 font-bold text-white whitespace-nowrap">${idx === 0 ? 'Now' : formatHourLabel(h.time)}</td>
+                        <td class="py-3 px-3 text-slate-300 whitespace-nowrap">${h.icon} ${h.condition}</td>
+                        <td class="py-3 px-3 font-semibold text-white">${Math.round(h.temp)}°F</td>
+                        <td class="py-3 px-3 text-slate-300">${h.precipProb}%</td>
+                        <td class="py-3 px-3 text-cyan-300 font-medium whitespace-nowrap">
+                            ${h.windSpeed} mph ${h.windDirText} <span class="text-slate-400 text-xs">(G${h.windGusts})</span>
+                        </td>
+                        <td class="py-3 px-3 text-slate-200 whitespace-nowrap">${h.tideHeight.toFixed(1)} ft <span class="text-xs text-slate-400">${tideArrow}</span></td>
+                        <td class="py-3 px-3 text-slate-300 whitespace-nowrap">${h.pressureInHg.toFixed(2)} inHg</td>
+                        <td class="py-3 px-3 text-right">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${rating.pillClass}">${h.biteScore}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            cardsEl.querySelectorAll('.hour-card').forEach(btn => {
+                btn.addEventListener('click', () => selectHour(parseInt(btn.getAttribute('data-hour-idx'), 10)));
+            });
+            tbodyEl.querySelectorAll('.hour-row').forEach(row => {
+                row.addEventListener('click', () => selectHour(parseInt(row.getAttribute('data-hour-idx'), 10)));
+            });
+        }
+
+        function selectHour(idx) {
+            if (!appState.hourly[idx]) return;
+            appState.selectedHourIndex = idx;
+            const h = appState.hourly[idx];
+            const rating = getScoreRating(h.biteScore);
+
+            document.querySelectorAll('.hour-card').forEach((card, i) => {
+                if (i === idx) {
+                    card.classList.add('ring-2', 'ring-cyan-400', 'bg-cyan-950/50', 'border-cyan-400/60');
+                    card.classList.remove('bg-slate-900/75', 'border-slate-800');
+                } else {
+                    card.classList.remove('ring-2', 'ring-cyan-400', 'bg-cyan-950/50', 'border-cyan-400/60');
+                    card.classList.add('bg-slate-900/75', 'border-slate-800');
+                }
+            });
+
+            document.querySelectorAll('.hour-row').forEach((row, i) => {
+                row.classList.toggle('bg-cyan-500/15', i === idx);
+            });
+
+            document.querySelectorAll('.tide-point').forEach((pt, i) => {
+                const dot = pt.querySelector('.tide-dot');
+                if (!dot) return;
+                dot.setAttribute('r', i === idx ? '5.5' : '3');
+                dot.setAttribute('fill', i === idx ? '#fbbf24' : '#38bdf8');
+            });
+
+            document.getElementById('insp-time').textContent = idx === 0 ? 'Current Hour' : formatHourLabel(h.time);
+            const badge = document.getElementById('insp-badge');
+            badge.textContent = `${rating.label} (${h.biteScore}/100)`;
+            badge.className = `px-2 py-0.5 rounded-lg text-[11px] font-bold border ${rating.pillClass}`;
+
+            const tideWord = h.tideDelta > 0.06 ? 'rising' : h.tideDelta < -0.06 ? 'falling' : 'slack';
+            document.getElementById('insp-tip').textContent = `${h.biteReasons.join(' • ')}. With ${tideWord} water and ${h.windSpeed} mph ${h.windDirText} wind, ${
+                h.tideDelta > 0.06 ? 'fish shallow flats and grass edges as bait pushes in.' :
+                h.tideDelta < -0.06 ? 'target creek mouths, drains, and drop-offs as bait flushes out.' :
+                'slow down your retrieve near deeper channel edges and structure.'
+            }`;
+
+            document.getElementById('insp-wind').textContent = `Wind: ${h.windSpeed} mph ${h.windDirText}`;
+            document.getElementById('insp-tide').textContent = `Tide: ${h.tideHeight.toFixed(1)} ft`;
+            document.getElementById('insp-press').textContent = `Press: ${h.pressureInHg.toFixed(2)} inHg`;
+        }
+
+        // ============================================================================
+        // EVENT LISTENERS & INITIALIZATION
+        // ============================================================================
+        document.getElementById('location-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = document.getElementById('location-input').value.trim();
+            if (!q) {
+                showToast('Enter a city, state, or 5-digit zip code.', 'info');
+                return;
+            }
+            loadByQuery(q);
+        });
+
+        document.getElementById('gps-btn').addEventListener('click', () => {
+            loadMyLocation(false);
+        });
+
+        document.getElementById('save-spot-btn').addEventListener('click', () => {
+            toggleCurrentSpotFavorite();
+        });
+
+        document.getElementById('target-species-select').addEventListener('change', (e) => {
+            appState.targetSpecies = e.target.value;
+            renderAll();
+            const label = e.target.options[e.target.selectedIndex].text;
+            showToast(`Fishing report tuned for ${label}`, 'info');
+        });
+
+        document.getElementById('view-cards-btn').addEventListener('click', () => {
+            appState.viewMode = 'cards';
+            document.getElementById('hourly-cards-view').classList.remove('hidden');
+            document.getElementById('hourly-table-view').classList.add('hidden');
+            document.getElementById('view-cards-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer';
+            document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+        });
+
+        document.getElementById('view-table-btn').addEventListener('click', () => {
+            appState.viewMode = 'table';
+            document.getElementById('hourly-cards-view').classList.add('hidden');
+            document.getElementById('hourly-table-view').classList.remove('hidden');
+            document.getElementById('view-table-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer';
+            document.getElementById('view-cards-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+        });
+
+        document.getElementById('catch-log-form').addEventListener('submit', handleCatchSubmit);
+
+        document.getElementById('export-csv-btn').addEventListener('click', exportCatchLogCsv);
+
+        document.getElementById('catch-photo').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file);
+                pendingCatchPhotoDataUrl = compressed;
+                document.getElementById('catch-photo-preview').src = compressed;
+                document.getElementById('catch-photo-preview-wrap').classList.remove('hidden');
+                document.getElementById('catch-photo-label').textContent = 'Change Photo';
+                showToast('Photo attached to your catch!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not load that photo. Please try another image.', 'error');
+            }
+        });
+
+        document.getElementById('clear-photo-btn').addEventListener('click', clearPendingCatchPhoto);
+
+        document.getElementById('close-photo-lightbox-btn').addEventListener('click', closePhotoLightbox);
+        document.getElementById('photo-lightbox-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'photo-lightbox-modal') closePhotoLightbox();
+        });
+
+        document.getElementById('catch-filter-today').addEventListener('click', () => {
+            appState.catchFilter = 'today';
+            document.getElementById('catch-filter-today').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer';
+            document.getElementById('catch-filter-all').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            renderCatchLog();
+        });
+
+        document.getElementById('catch-filter-all').addEventListener('click', () => {
+            appState.catchFilter = 'all';
+            document.getElementById('catch-filter-all').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition cursor-pointer';
+            document.getElementById('catch-filter-today').className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            renderCatchLog();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initInstallPrompt();
+            appState.favorites = loadFavoritesFromStorage();
+            appState.catches = loadCatchesFromStorage();
+            renderSavedSpots();
+            renderCatchLog();
+            loadMyLocation(true);
+        });
+    </script>
+
+</body></html>
